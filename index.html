@@ -19,15 +19,17 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-header{background:#fff;color:var(--teal);padding:12px max(4vw,14px) 0;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 #d6e5eb,0 4px 14px rgba(5,87,111,.06)}
+header{--hdr:light-dark(#fff,#0f2730);--hink:light-dark(#05576F,#e4f1f6);background:var(--hdr);color:var(--hink);padding:12px max(4vw,14px) 0;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--line),0 4px 14px rgba(5,87,111,.08)}
+.lg-d{display:none!important}:root[data-theme=dark] .lg-l{display:none!important}:root[data-theme=dark] .lg-d{display:block!important}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-l{display:none!important}:root:not([data-theme=light]) .lg-d{display:block!important}}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .top img{height:32px;width:auto;display:block}.sub1{font-size:12px;color:var(--grey);margin-top:2px;letter-spacing:.01em}
-header h1{font-size:22px;color:var(--teal);margin-top:10px}
-.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:#DAEDF4;color:var(--teal);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex:none}
-.bar{height:5px;background:#e6f1f4;margin:10px calc(-1*max(4vw,14px)) 0}.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
+header h1{font-size:22px;color:var(--hink);margin-top:10px}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:light-dark(#DAEDF4,#173640);color:light-dark(#05576F,#bfe3ee);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex:none}
+.bar{height:5px;background:light-dark(#e6f1f4,#173640);margin:10px calc(-1*max(4vw,14px)) 0}.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
 nav{display:flex;gap:4px;overflow-x:auto;margin:8px calc(-1*max(4vw,14px)) 0;padding:0 max(4vw,14px)}
 nav button{flex:none;background:none;border:0;color:var(--grey);font:600 15px Inter;padding:10px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
-nav button.on{color:var(--teal);border-color:#2FBED8}nav b{font-weight:500;opacity:.75;font-size:12px;margin-left:4px}
+nav button.on{color:var(--hink);border-color:#2FBED8}nav b{font-weight:500;opacity:.75;font-size:12px;margin-left:4px}
 main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 120px}
 .sec h2{font-size:26px;margin:6px 0 4px}.lead{color:var(--mute);margin:0 0 14px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
@@ -76,7 +78,7 @@ textarea{min-height:64px;resize:vertical}
 </head>
 <body>
 <header>
-  <div class="top"><div><img src="logo.png" alt="LL Ambiental" width="148" height="32"><div class="sub1">Vistoria RVT · IN IAT 28/2026</div></div><span class="pill" id="st">Abrindo…</span></div>
+  <div class="top"><div><img class="lg-l" src="logo.png" alt="LL Ambiental" width="148" height="32"><img class="lg-d" src="logo-dark.png" alt="LL Ambiental" width="148" height="32"><div class="sub1">Vistoria RVT · IN IAT 28/2026</div></div><span class="pill" id="st">Abrindo…</span></div>
   <h1 id="ttl">Vistoria de campo · RVT</h1>
   <div class="bar"><i id="prog"></i></div>
   <nav id="nav"></nav>
@@ -195,6 +197,7 @@ async function exportVisit(){
   for(const [k,v,base] of photoLists()){const names=[],legs=[];
     for(let i=0;i<v.fotos.length;i++){const b=await getPhoto(v.fotos[i]);if(!b){miss++;continue}const nm='fotos/'+base+'_'+(i+1)+'.jpg';files.push({name:nm,data:new Uint8Array(await b.arrayBuffer())});names.push(nm);legs.push((v.legs||[])[i]||'')}
     const tgt=tgtOf(k,out);if(tgt){tgt.fotos=names;tgt.legs=legs}}
+  const has=t=>(V.sumps||[]).some(s=>s.tipo===t)?'S':'N';out.itens.f12=Object.assign({},out.itens.f12,{v:has('Bomba'),auto:true});out.itens.f14=Object.assign({},out.itens.f14,{v:has('Filtro de diesel'),auto:true});
   out.exportado=new Date().toISOString();out.formato='LL-RVT-campo-1';
   files.unshift({name:'vistoria.json',data:en.encode(JSON.stringify(out,null,1))});
   const blob=zip(files),fn='vistoria_'+(slug(V.meta.razao)||'posto').slice(0,40)+'_'+(V.meta.anoRef||'')+'.zip';
@@ -224,7 +227,7 @@ async function save(){if(!dirty)return;dirty=false;backup();st(storeOk?'Salvo no
 function photoItems(){return [...FICHA,...INSP].filter(x=>x.foto)}
 function progress(){
   if(!V){$('prog').style.width='0';return}
-  const all=[...FICHA,...FSUMP,...INSP.filter(x=>x.k!=='foto')];let done=0;
+  const all=[...FICHA,...INSP.filter(x=>x.k!=='foto')];let done=0;
   for(const x of all){const v=V.itens[x.id];if(v&&(v.v||(Array.isArray(v.m)&&v.m.length)||v.n))done++}
   $('prog').style.width=Math.round(done/all.length*100)+'%';renderNav();
 }
@@ -302,7 +305,7 @@ function render(){
   if(tab==='ficha')h=`<div class="sec"><h2>Ficha Anexo VIII</h2><p class="lead">Itens da Ficha de Vistoria de Infraestrutura. O Art. 98, II cita o Anexo IX, mas a ficha é o Anexo VIII.</p>${FICHA.map(card).join('')}</div>`;
   if(tab==='insp')h=`<div class="sec"><h2>Inspeção de detalhes</h2><p class="lead">Estado de conservação de cada estrutura. O que estiver Regular ou Ruim aparece em Melhorias. No painel do SMDV, fotografe também o extrato dos sensores.</p>${INSP.map(card).join('')}</div>`;
   if(tab==='docs')h=`<div class="sec"><h2>Conferência de documentos</h2><p class="lead">Itens do Art. 98, conferidos no local. Com a data, o app avisa o que já venceu na data da vistoria.</p>${DOCS.map(card).join('')}</div>`;
-  if(tab==='sump')h=`<div class="sec"><h2>Sumps</h2><p class="lead">Tudo sobre as câmaras de contenção num lugar só. Cadastre cada sump separadamente, com fotos e observação em cada foto.</p>${FSUMP.map(card).join('')}
+  if(tab==='sump')h=`<div class="sec"><h2>Sumps</h2><p class="lead">Cadastre cada câmara de contenção separadamente, com fotos e observação em cada foto.</p>${V.sumps.length?'':'<p class="empty">Nenhum sump cadastrado. Use os botões abaixo.</p>'}
   ${V.sumps.map((s,i)=>`<div class="card" id="c-smp${i}"><div class="tkhead"><h3>${esc(s.n||'Sump '+(i+1))}</h3><button class="x" data-delsmp="${i}" aria-label="Remover sump">×</button></div>
   <div class="grid"><label class="f">Identificação<input data-smp="${i}" data-f="n" value="${esc(s.n)}"></label><label class="f">Tipo<select data-smp="${i}" data-f="tipo">${SUMPT.map(o=>`<option ${s.tipo===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
   <div class="mini">Estado de conservação</div>${chips('smp'+i,COND,s.cons,'cons')}<div class="mini">Sensor do SMDV</div>${chips('smp'+i,SENS,s.sensor,'sensor')}
@@ -333,7 +336,7 @@ function renderList(){
   $('ttl').textContent='Vistoria de campo · RVT';$('nav').innerHTML='';$('prog').style.width='0';
   setTimeout(showInst,0);$('main').innerHTML=`<div class="sec"><h2>Vistorias</h2><p class="lead">Tudo fica guardado neste celular, mesmo sem internet, até você exportar o arquivo.</p><div id="inst"></div><div id="chk">${storeOk?'':'<div class="alert">Este celular não está guardando os dados entre aberturas. Preencha e exporte antes de fechar a página.</div>'}</div>
   <div class="card"><h3>Nova vistoria</h3><div class="grid"><label class="f">Razão social do posto<input id="nr"></label><label class="f">Município<input id="nm"></label></div><div class="row" style="margin-top:12px"><button class="btn" data-act="nova">Iniciar vistoria</button></div></div>
-  ${list.length?list.map(d=>{const m=d.meta||{};return `<div class="card visit" data-open="${esc(d.id)}"><div><strong>${esc(m.razao||'Sem nome')}</strong><small>${[esc(m.municipio),m.data?'vistoria '+esc(m.data.split('-').reverse().join('/')):''].filter(Boolean).join(' · ')}</small></div>${d.origem==='pre'&&!d.iniciada?`<span class="tag pre">A visitar · ${esc(m.anoRef)}</span>`:`<span class="tag">RVT ${esc(m.anoRef)}</span>`}</div>`}).join(''):`<p class="empty">Nenhuma vistoria ainda.</p>`}<div class="card"><h3>Abrir arquivo da LL Ambiental</h3><p class="ref">Abra o pacote de pré-vistorias enviado pelo escritório, ou um .zip exportado por este app para continuar o preenchimento.</p><label class="addph" style="margin-top:10px">Abrir arquivo .zip<input type="file" accept=".zip,application/zip" data-imp="1"></label></div></div>`;
+  ${list.length?list.map(d=>{const m=d.meta||{};return `<div class="card visit" data-open="${esc(d.id)}"><div><strong>${esc(m.razao||'Sem nome')}</strong><small>${[esc(m.municipio),m.data?'vistoria '+esc(m.data.split('-').reverse().join('/')):''].filter(Boolean).join(' · ')}</small></div>${d.origem==='pre'&&!d.iniciada?`<span class="tag pre">A visitar · ${esc(m.anoRef)}</span>`:`<span class="tag">RVT ${esc(m.anoRef)}</span>`}</div>`}).join(''):`<p class="empty">Nenhuma vistoria ainda.</p>`}<div class="card"><h3>Aparência</h3><div class="chips">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="chip ${tema===k?'on':''}" data-tema="${k}">${l}</button>`).join('')}</div><p class="ref" style="margin-top:8px">Automático segue o tema do celular.</p></div><div class="card"><h3>Abrir arquivo da LL Ambiental</h3><p class="ref">Abra o pacote de pré-vistorias enviado pelo escritório, ou um .zip exportado por este app para continuar o preenchimento.</p><label class="addph" style="margin-top:10px">Abrir arquivo .zip<input type="file" accept=".zip,application/zip" data-imp="1"></label></div></div>`;
 }
 function setNested(id,f,val){it(id)[f]=val;touch()}
 async function compress(file){
@@ -398,6 +401,11 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.imp&&t.files.length){importVisit(t.files[0]);return}if(t.dataset.ph&&t.files.length)addPhotos(t.dataset.ph,[...t.files]);if(t.dataset.tk&&t.tagName==='SELECT'){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch()}if(t.dataset.smp&&t.tagName==='SELECT'){V.sumps[+t.dataset.smp][t.dataset.f]=t.value;touch()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+let tema='auto';try{tema=localStorage.getItem('rvt-tema')||'auto'}catch(e){}
+function applyTema(){const r=document.documentElement;if(tema==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',tema);
+  const dark=tema==='dark'||(tema==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0f2730':'#ffffff'}
+applyTema();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTema);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(!b)return;tema=b.dataset.tema;try{localStorage.setItem('rvt-tema',tema)}catch(x){}applyTema();if(!V)render()});
 let instEvt=null;
 function showInst(){const b=$('inst');if(!b)return;b.innerHTML=instEvt?'<div class="card"><h3>Instalar no celular</h3><p class="ref">Cria um ícone na tela inicial e libera o uso sem internet.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="instalar">Instalar app</button></div></div>':''}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;showInst()});
