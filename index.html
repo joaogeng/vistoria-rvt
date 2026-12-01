@@ -44,7 +44,10 @@ textarea{min-height:64px;resize:vertical}
 .ph img{width:100%;height:100%;object-fit:cover}.ph button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;cursor:pointer}
 .addph{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px dashed var(--cyan);color:var(--teal);font:600 15px Inter;cursor:pointer;background:none}
 :root[data-theme=dark] .addph{color:var(--cyan)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .addph{color:var(--cyan)}}
-.addph input{display:none}.need{font-size:12px;color:var(--warn);font-weight:600}
+.addph input{display:none}
+.phl{display:flex;gap:10px;align-items:flex-start;width:100%;margin-top:8px}.phl .ph{flex:none}.phl input{margin-top:0}
+.sub{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}.sub h4{margin:0;font:600 16px Inter}
+.mini{font-size:13px;color:var(--mute);margin-top:8px}.need{font-size:12px;color:var(--warn);font-weight:600}
 .alert{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;margin-top:10px;font-size:14px}
 .btn{min-height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--teal);color:#fff;font:600 16px Inter;cursor:pointer}
 .btn.ghost{background:none;color:var(--teal);border:1.5px solid var(--teal)}:root[data-theme=dark] .btn.ghost{color:var(--cyan);border-color:var(--cyan)}
@@ -87,8 +90,8 @@ const DOCST=[['ok','Em dia'],['venc','Vencido','bad'],['falta','Não apresentado
 const FICHA=[
  {id:'f1',t:'Piso da pista em concreto armado, superfície alisada, com drenagem oleosa (canaletas)',k:'sn',foto:1},
  {id:'f2',t:'Piso da área de descarga em concreto armado, com drenagem oleosa (canaletas)',k:'sn',foto:1},
- {id:'f3',t:'Descarga selada com restritor de mangueira',r:'NBR 15138',k:'sn',foto:1},
- {id:'f4',t:'Respiro dos tanques com válvula de pressão e vácuo',r:'Art. 61–62',k:'sn',foto:1},
+ {id:'f3',t:'Descarga selada com restritor de mangueira',r:'NBR 15138',k:'sn',foto:1,leg:1},
+ {id:'f4',t:'Respiro dos tanques com válvula de pressão e vácuo',r:'Art. 61–62',k:'sn',foto:1,leg:1},
  {id:'f5',t:'Spill dos tanques: câmara de contenção da descarga',r:'NBR 15118',k:'sn',foto:1},
  {id:'f6',t:'Monitoramento intersticial',k:'sn',extra:'Aparelho / ano de instalação',foto:1},
  {id:'f7',t:'Sensores de monitoramento em bombas e filtros',k:'sn',extra:'Aparelho / ano de instalação',foto:1},
@@ -97,9 +100,7 @@ const FICHA=[
  {id:'f10',t:'CSAO da área das pistas',k:'sn',extra:'Tipo e quantidade',foto:1},
  {id:'f11',t:'CSAO independente para a área de lavagem',r:'Art. 74 §4º',k:'sn',extra:'Tipo',foto:1},
  {id:'f11b',t:'CSAO: quantidade, volume e última manutenção',k:'txt',extra:'Ex.: 2 un · 1,2 m³ · limpeza 08/2026'},
- {id:'f12',t:'Sump de bomba sob a unidade abastecedora',r:'NBR 15138',k:'sn',foto:1},
  {id:'f13',t:'Canaleta interna à projeção da cobertura das bombas e da descarga',r:'NBR 14605',k:'sn',foto:1},
- {id:'f14',t:'Sump do filtro de diesel',k:'sn',foto:1},
  {id:'f15',t:'Tanques: tipo de parede',k:'multi',o:['Simples','Dupla (NBR 13212)','Jaquetado (NBR 13785)','Aéreo']},
  {id:'f16',t:'Filtro de diesel',k:'multi',o:['Área descoberta','Área coberta','Piso concretado','Drenagem oleosa'],foto:1},
  {id:'f17',t:'Drenagem pluvial independente da drenagem oleosa',r:'Art. 73, III',k:'sn'},
@@ -110,7 +111,10 @@ const FICHA=[
  {id:'f22',t:'Lançamento do efluente final da lavagem',k:'multi',o:['Não se aplica','Rede de esgoto','Solo','Galeria','Corpo hídrico','Reuso']},
  {id:'f23',t:'Efluente final da drenagem oleosa (pista e tanques)',r:'Art. 77',k:'multi',o:['Rede de esgoto','Solo','Corpo hídrico','Galeria','Armazenado p/ terceiro']},
  {id:'f24',t:'Abastecimento de água',r:'Art. 84',k:'multi',o:['Rede pública','Poço tubular profundo','Poço cacimba','Corpo hídrico','Mina','Possui outorga']},
- {id:'f25',t:'Número de poços de monitoramento',r:'Art. 85–87',k:'num',foto:1},
+];
+const FSUMP=[
+ {id:'f12',t:'Sump de bomba sob a unidade abastecedora',r:'Ficha Anexo VIII · NBR 15138',k:'sn'},
+ {id:'f14',t:'Sump do filtro de diesel',r:'Ficha Anexo VIII',k:'sn'},
 ];
 const INSP=[
  {id:'g1',t:'Fachada e identificação do posto',k:'foto',foto:1},
@@ -119,17 +123,14 @@ const INSP=[
  {id:'i1',t:'Piso da pista: trincas, juntas, manchas de produto',k:'cond',foto:1},
  {id:'i2',t:'Canaletas e grelhas da pista: limpeza e obstrução',k:'cond',foto:1},
  {id:'i3',t:'Piso e canaletas da área de descarga',k:'cond',foto:1},
- {id:'i4',t:'Sumps de bomba: limpeza, água ou produto acumulado, sensor',k:'cond',foto:1},
  {id:'i5',t:'Spills: limpeza, tampa e vedação',k:'cond',foto:1},
- {id:'i6',t:'Sumps de tanque e do filtro',k:'cond',foto:1},
- {id:'i7',t:'Respiros: altura, válvulas, fixação',k:'cond',foto:1},
+ {id:'i7',t:'Respiros: altura, válvulas, fixação',k:'cond',foto:1,leg:1},
  {id:'i8',t:'CSAO: tampa, compartimentos, placas, óleo e lodo acumulados',r:'Art. 74 §1º',k:'cond',foto:1},
  {id:'i9',t:'Caixa de areia / módulo de retenção de sólidos',r:'Art. 73, I',k:'cond',foto:1},
  {id:'i10',t:'Depósito de resíduos Classe I: cobertura, bacia, identificação, segregação',r:'Art. 80',k:'cond',foto:1},
  {id:'i11',t:'Armazenamento de OLUC e embalagens',r:'Art. 64, 82',k:'cond',foto:1},
  {id:'i12',t:'Troca de óleo e lubrificação: piso e contenção',k:'cond',foto:1},
  {id:'i13',t:'Lavagem: piso, contenção, sistema de reuso',k:'cond',foto:1},
- {id:'i14',t:'Poços de monitoramento: tampa, identificação, cadeado',k:'cond',foto:1},
  {id:'i15',t:'Painel do SMDV: ligado, sem alarmes ativos',r:'Art. 63',k:'cond',foto:1},
  {id:'i16',t:'Kit de emergência e material absorvente',k:'cond',foto:1},
  {id:'i17',t:'Sistema de GNV (se houver)',r:'Art. 72',k:'cond',foto:1},
@@ -152,7 +153,10 @@ const DOCS=[
  {id:'d14',t:'Comprovantes de limpeza da CSAO',k:'doc'},
  {id:'d15',t:'Licença de Operação vigente',k:'doc',extra:'Nº e validade da LO'},
 ];
-const TABS=[['id','Identificação'],['ficha','Ficha Anexo VIII'],['insp','Inspeção'],['docs','Documentos'],['cond','Condicionantes'],['mel','Melhorias'],['fotos','Fotos']];
+const TABS=[['id','Identificação'],['ficha','Ficha Anexo VIII'],['sump','Sumps'],['poco','Poços'],['insp','Inspeção'],['docs','Documentos'],['cond','Condicionantes'],['mel','Melhorias'],['fotos','Fotos']];
+const SUMPT=['Bomba','Tanque','Filtro de diesel','Descarga'];
+const SENS=[['ok','Funcionando'],['falha','Com falha','bad'],['sem','Sem sensor','mid']];
+const LIQ=[['seco','Seco'],['agua','Água','mid'],['produto','Produto','bad']];
 const CONDST=[['atende','Atende'],['nao','Não atende','n'],['NA','N/A']];
 let V=null,ref=null,storeOk=false,idb=null,tab='id',dirty=false,saving=false,timer=null,unsubList=null,list=[];
 const st=t=>$('st').textContent=t;
@@ -178,14 +182,15 @@ function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),de=new TextD
  while(o+30<=u.length&&d.getUint32(o,true)===0x04034b50){if(d.getUint16(o+8,true)!==0)throw new Error('zip compactado');const sz=d.getUint32(o+18,true),nl=d.getUint16(o+26,true),xl=d.getUint16(o+28,true);const name=de.decode(u.subarray(o+30,o+30+nl));const s=o+30+nl+xl;out[name]=u.slice(s,s+sz);o=s+sz}
  return out}
 const ALLDEF=()=>[...FICHA,...INSP];
-function tgtOf(id,o){o=o||V;if(id.startsWith('mel'))return o.melhorias[+id.slice(3)];if(id.startsWith('cnd'))return (o.cond||[])[+id.slice(3)];return o===V?it(id):o.itens[id]}
+function tgtOf(id,o){o=o||V;if(id.startsWith('mel'))return o.melhorias[+id.slice(3)];if(id.startsWith('cnd'))return (o.cond||[])[+id.slice(3)];if(id.startsWith('smp'))return (o.sumps||[])[+id.slice(3)];if(id.startsWith('poc'))return (o.pocos||[])[+id.slice(3)];return o===V?it(id):o.itens[id]}
 function photoLists(){const r=[];for(const [k,v] of Object.entries(V.itens))if(v.fotos&&v.fotos.length){const d=ALLDEF().find(x=>x.id===k);r.push([k,v,k+'_'+slug(d?d.t:k).slice(0,28)])}
-  V.melhorias.forEach((m,i)=>{if(m.fotos&&m.fotos.length)r.push(['mel'+i,m,'melhoria'+(i+1)])});(V.cond||[]).forEach((c,i)=>{if(c.fotos&&c.fotos.length)r.push(['cnd'+i,c,'condicionante'+(i+1)])});return r}
+  V.melhorias.forEach((m,i)=>{if(m.fotos&&m.fotos.length)r.push(['mel'+i,m,'melhoria'+(i+1)])});(V.cond||[]).forEach((c,i)=>{if(c.fotos&&c.fotos.length)r.push(['cnd'+i,c,'condicionante'+(i+1)])});
+  (V.sumps||[]).forEach((s,i)=>{if(s.fotos&&s.fotos.length)r.push(['smp'+i,s,'sump'+(i+1)+'_'+slug(s.n).slice(0,24)])});(V.pocos||[]).forEach((s,i)=>{if(s.fotos&&s.fotos.length)r.push(['poc'+i,s,'poco'+(i+1)+'_'+slug(s.n).slice(0,24)])});return r}
 async function exportVisit(){
   st('Gerando arquivo…');const files=[],out=JSON.parse(JSON.stringify(V));const en=new TextEncoder();let miss=0;
-  for(const [k,v,base] of photoLists()){const names=[];
-    for(let i=0;i<v.fotos.length;i++){const b=await getPhoto(v.fotos[i]);if(!b){miss++;continue}const nm='fotos/'+base+'_'+(i+1)+'.jpg';files.push({name:nm,data:new Uint8Array(await b.arrayBuffer())});names.push(nm)}
-    const tgt=tgtOf(k,out);if(tgt)tgt.fotos=names}
+  for(const [k,v,base] of photoLists()){const names=[],legs=[];
+    for(let i=0;i<v.fotos.length;i++){const b=await getPhoto(v.fotos[i]);if(!b){miss++;continue}const nm='fotos/'+base+'_'+(i+1)+'.jpg';files.push({name:nm,data:new Uint8Array(await b.arrayBuffer())});names.push(nm);legs.push((v.legs||[])[i]||'')}
+    const tgt=tgtOf(k,out);if(tgt){tgt.fotos=names;tgt.legs=legs}}
   out.exportado=new Date().toISOString();out.formato='LL-RVT-campo-1';
   files.unshift({name:'vistoria.json',data:en.encode(JSON.stringify(out,null,1))});
   const blob=zip(files),fn='vistoria_'+(slug(V.meta.razao)||'posto').slice(0,40)+'_'+(V.meta.anoRef||'')+'.zip';
@@ -199,7 +204,7 @@ async function importVisit(f){
     let n=0,last=null;
     for(const r of roots){const pre=r.slice(0,r.length-'vistoria.json'.length);const j=JSON.parse(new TextDecoder().decode(files[r]));const map={};
       for(const [nm,data] of Object.entries(files))if(nm.startsWith(pre+'fotos/')){const id=newId();await putPhoto(id,new Blob([data],{type:'image/jpeg'}));map[nm.slice(pre.length)]=id}
-      const fix=o=>{if(o&&o.fotos)o.fotos=o.fotos.map(x=>map[x]).filter(Boolean)};Object.values(j.itens||{}).forEach(fix);(j.melhorias||[]).forEach(fix);(j.cond||[]).forEach(fix);
+      const fix=o=>{if(o&&o.fotos){const L=o.legs||[],f=[],l=[];o.fotos.forEach((x,i)=>{if(map[x]){f.push(map[x]);l.push(L[i]||'')}});o.fotos=f;o.legs=l}};Object.values(j.itens||{}).forEach(fix);['melhorias','cond','sumps','pocos'].forEach(k=>(j[k]||[]).forEach(fix));
       const id=(slug(j.meta&&j.meta.razao)||'posto').slice(0,40)+'-'+Date.now().toString(36)+n;delete j.exportado;delete j.formato;
       localStorage.setItem(lsKey(id),JSON.stringify(Object.assign(j,{id})));n++;last=id}
     loadList();if(n===1)openVisit(last);else{V=null;render();scrollTo(0,0);st(n+' vistorias importadas')}}
@@ -207,7 +212,7 @@ async function importVisit(f){
 }
 function loadList(){list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rvt-')&&k!=='rvt-last'&&k!=='rvt-teste'){const d=JSON.parse(localStorage.getItem(k));list.push(Object.assign({},d,{id:k.slice(4)}))}}}catch(e){}list.sort((a,b)=>(b.atualizado||'').localeCompare(a.atualizado||''))}
 const it=id=>(V.itens[id]||(V.itens[id]={}));
-function blank(m){return{meta:Object.assign({razao:'',cnpj:'',ie:'',endereco:'',bairro:'',municipio:'',cep:'',utm:'',atividade:'',porte:'',licTipo:'',licNum:'',licValidade:'',protocolo:'',data:new Date().toISOString().slice(0,10),anoRef:String(new Date().getFullYear()),tecnico:'',email:'',telefone:'',instalacao:'',reforma:'',bombas:'',bicos:'',obs:''},m),tanques:[],itens:{},melhorias:[],cond:[],criado:new Date().toISOString(),atualizado:new Date().toISOString()}}
+function blank(m){return{meta:Object.assign({razao:'',cnpj:'',ie:'',endereco:'',bairro:'',municipio:'',cep:'',utm:'',atividade:'',porte:'',licTipo:'',licNum:'',licValidade:'',protocolo:'',data:new Date().toISOString().slice(0,10),anoRef:String(new Date().getFullYear()),tecnico:'',email:'',telefone:'',instalacao:'',reforma:'',bombas:'',bicos:'',obs:''},m),tanques:[],itens:{},melhorias:[],cond:[],sumps:[],pocos:[],criado:new Date().toISOString(),atualizado:new Date().toISOString()}}
 function lsKey(id){return 'rvt-'+id}
 function backup(){try{localStorage.setItem(lsKey(V.id),JSON.stringify(V))}catch(e){storeOk=false}}
 function touch(){V.atualizado=new Date().toISOString();if(V.origem==='pre')V.iniciada=true;dirty=true;backup();st('Alterações…');clearTimeout(timer);timer=setTimeout(save,500);progress()}
@@ -215,7 +220,7 @@ async function save(){if(!dirty)return;dirty=false;backup();st(storeOk?'Salvo no
 function photoItems(){return [...FICHA,...INSP].filter(x=>x.foto)}
 function progress(){
   if(!V){$('prog').style.width='0';return}
-  const all=[...FICHA,...INSP.filter(x=>x.k!=='foto'),...DOCS];let done=0;
+  const all=[...FICHA,...FSUMP,...INSP.filter(x=>x.k!=='foto'),...DOCS];let done=0;
   for(const x of all){const v=V.itens[x.id];if(v&&(v.v||(Array.isArray(v.m)&&v.m.length)||v.n))done++}
   $('prog').style.width=Math.round(done/all.length*100)+'%';renderNav();
 }
@@ -225,8 +230,10 @@ function counts(k){
   if(k==='insp'){const a=INSP.filter(x=>x.k!=='foto');return c(a)+'/'+a.length}
   if(k==='docs')return c(DOCS)+'/'+DOCS.length;
   if(k==='mel')return String(V.melhorias.length);
+  if(k==='sump')return (V.sumps||[]).filter(s=>s.cons).length+'/'+(V.sumps||[]).length;
+  if(k==='poco')return String((V.pocos||[]).length);
   if(k==='cond')return (V.cond||[]).filter(c=>c.v).length+'/'+(V.cond||[]).length;
-  if(k==='fotos'){const p=photoItems();return p.filter(x=>(V.itens[x.id]?.fotos||[]).length).length+'/'+p.length}
+  if(k==='fotos'){const p=photoItems(),q=[...V.sumps,...V.pocos];return (p.filter(x=>(V.itens[x.id]?.fotos||[]).length).length+q.filter(s=>(s.fotos||[]).length).length)+'/'+(p.length+q.length)}
   return '';
 }
 function renderNav(){
@@ -234,9 +241,10 @@ function renderNav(){
   $('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}<b>${counts(k)}</b></button>`).join('')+`<button data-act="export">Exportar</button><button data-act="sair">Vistorias</button>`;
 }
 function chips(id,opts,cur,attr='v'){return `<div class="chips">${opts.map(([v,l,c])=>`<button class="chip ${c||''} ${cur===v?'on':''}" data-set="${id}" data-f="${attr}" data-val="${v}">${l}</button>`).join('')}</div>`}
-function photoBox(id,need){
-  const f=(tgtOf(id)||{}).fotos||[];
-  return `<div class="photos">${f.map((p,i)=>`<div class="ph"><img data-pid="${esc(p)}" alt="Foto ${i+1}" loading="lazy"><button data-delph="${id}" data-i="${i}" aria-label="Remover foto">×</button></div>`).join('')}
+function photoBox(id,need,leg){
+  const o=tgtOf(id)||{},f=o.fotos||[],L=o.legs||[];
+  const th=(p,i)=>`<div class="ph"><img data-pid="${esc(p)}" alt="Foto ${i+1}" loading="lazy"><button data-delph="${id}" data-i="${i}" aria-label="Remover foto">×</button></div>`;
+  return `<div class="photos">${leg?f.map((p,i)=>`<div class="phl">${th(p,i)}<input data-leg="${id}" data-i="${i}" placeholder="Observação da foto ${i+1}" value="${esc(L[i])}"></div>`).join(''):f.map(th).join('')}
   <label class="addph">＋ Foto<input type="file" accept="image/*" capture="environment" multiple data-ph="${id}"></label>${need&&!f.length?'<span class="need">foto pendente</span>':''}</div>`;
 }
 function alerts(x){
@@ -260,10 +268,11 @@ function card(x){
   if(x.extra&&x.k!=='txt')body+=`<label class="f">${esc(x.extra)}<input data-in="${x.id}" data-f="e" value="${esc(v.e)}"></label>`;
   if(x.date)body+=`<label class="f">${esc(x.date)}<input type="date" data-in="${x.id}" data-f="d" value="${esc(v.d)}"></label>`;
   if(x.k!=='foto'&&x.k!=='txt')body+=`<label class="f">Observação<textarea data-in="${x.id}" data-f="o" rows="2">${esc(v.o)}</textarea></label>`;
-  if(x.foto)body+=photoBox(x.id,true);
+  if(x.foto)body+=photoBox(x.id,true,x.leg);
   return `<div class="card" id="c-${x.id}"><h3>${esc(x.t)}${v.lic?'<span class="lic">da licença</span>':''}</h3>${x.r?`<div class="ref">${esc(x.r)}</div>`:''}${body}<div data-al="${x.id}">${alerts(x)}</div></div>`;
 }
 function licBadge(k){const L=V.meta._licv;if(!L||!(k in L))return '';const same=String(L[k]??'')===String(V.meta[k]??'');return same?'<span class="lic">da licença</span>':`<span class="lic alt">alterado · licença: ${esc(L[k]||'vazio')}</span>`}
+function sumpAlerts(s){const a=[];if(s.liq==='produto')a.push('Produto no sump: identificar a origem, registrar a providência e avaliar a necessidade de investigação (Art. 91).');if(s.sensor==='falha')a.push('Todos os sensores do SMDV devem estar em perfeito funcionamento (Art. 63).');if(s.sensor==='sem'&&s.tipo!=='Descarga')a.push('O SMDV deve ter sensor em todas as câmaras de contenção (Art. 63).');return a.map(x=>`<div class="alert">${esc(x)}</div>`).join('')}
 function field(k,l,type='text',extra=''){return `<label class="f">${l}<span id="lb-${k}">${licBadge(k)}</span><input type="${type}" data-meta="${k}" value="${esc(V.meta[k])}" ${extra}></label>`}
 function tankAlerts(){
   const y=+V.meta.anoRef||new Date().getFullYear();
@@ -287,6 +296,19 @@ function render(){
   if(tab==='ficha')h=`<div class="sec"><h2>Ficha Anexo VIII</h2><p class="lead">Itens da Ficha de Vistoria de Infraestrutura. O Art. 98, II cita o Anexo IX, mas a ficha é o Anexo VIII.</p>${FICHA.map(card).join('')}</div>`;
   if(tab==='insp')h=`<div class="sec"><h2>Inspeção de detalhes</h2><p class="lead">Estado de conservação de cada estrutura. O que estiver Regular ou Ruim aparece em Melhorias.</p>${INSP.map(card).join('')}</div>`;
   if(tab==='docs')h=`<div class="sec"><h2>Conferência de documentos</h2><p class="lead">Itens do Art. 98, conferidos no local. Com a data, o app avisa o que já venceu na data da vistoria.</p>${DOCS.map(card).join('')}</div>`;
+  if(tab==='sump')h=`<div class="sec"><h2>Sumps</h2><p class="lead">Tudo sobre as câmaras de contenção num lugar só. Cadastre cada sump separadamente, com fotos e observação em cada foto.</p>${FSUMP.map(card).join('')}
+  ${V.sumps.map((s,i)=>`<div class="card" id="c-smp${i}"><div class="tkhead"><h3>${esc(s.n||'Sump '+(i+1))}</h3><button class="x" data-delsmp="${i}" aria-label="Remover sump">×</button></div>
+  <div class="grid"><label class="f">Identificação<input data-smp="${i}" data-f="n" value="${esc(s.n)}"></label><label class="f">Tipo<select data-smp="${i}" data-f="tipo">${SUMPT.map(o=>`<option ${s.tipo===o?'selected':''}>${o}</option>`).join('')}</select></label></div>
+  <div class="mini">Estado de conservação</div>${chips('smp'+i,COND,s.cons,'cons')}<div class="mini">Sensor do SMDV</div>${chips('smp'+i,SENS,s.sensor,'sensor')}
+  <div class="mini">Líquido acumulado</div>${chips('smp'+i,LIQ,s.liq,'liq')}<div class="mini">Vedação das entradas e tampa</div>${chips('smp'+i,COND,s.ved,'ved')}
+  <label class="f">Observação<textarea data-smp="${i}" data-f="o" rows="2">${esc(s.o)}</textarea></label>${photoBox('smp'+i,true,1)}<div data-al="smp${i}">${sumpAlerts(s)}</div></div>`).join('')}
+  <div class="card"><h3>Adicionar sump</h3><div class="chips">${SUMPT.map(t=>`<button class="chip" data-addsmp="${t}">＋ ${t}</button>`).join('')}</div></div></div>`;
+  if(tab==='poco')h=`<div class="sec"><h2>Poços de monitoramento</h2><p class="lead">Um cadastro por poço (Art. 85–87). Número de poços: ${V.pocos.length}.</p>
+  ${V.pocos.map((s,i)=>`<div class="card" id="c-poc${i}"><div class="tkhead"><h3>${esc(s.n||'Poço '+(i+1))}</h3><button class="x" data-delpoc="${i}" aria-label="Remover poço">×</button></div>
+  <label class="f">Identificação<input data-poc="${i}" data-f="n" value="${esc(s.n)}"></label>
+  <div class="mini">Estado da tampa e do cadeado</div>${chips('poc'+i,COND,s.tampa,'tampa')}<div class="mini">Identificação no local (placa ou marcação)</div>${chips('poc'+i,SN,s.ident,'ident')}
+  <label class="f">Observação<textarea data-poc="${i}" data-f="o" rows="2">${esc(s.o)}</textarea></label>${photoBox('poc'+i,true,1)}</div>`).join('')}
+  <div class="row"><button class="btn" data-act="addpoc">＋ Adicionar poço</button></div></div>`;
   if(tab==='cond')h=`<div class="sec"><h2>Condicionantes</h2><p class="lead">Condicionantes da licença que dá para verificar em campo. Marque se o posto atende e fotografe quando ajudar a comprovar.</p>
   ${(V.cond||[]).length?'':'<p class="empty">Nenhuma condicionante carregada. Elas vêm na pré-vistoria preparada a partir da licença, ou podem ser adicionadas aqui.</p>'}
   ${(V.cond||[]).map((c,i)=>`<div class="card"><h3>${c.lic?'':(i+1)+'. Adicionada em campo'}${c.lic?esc(c.t):''}${c.lic?'<span class="lic">da licença</span>':''}</h3>${c.lic?'':`<label class="f">Texto da condicionante<textarea data-cnd="${i}" data-f="t" rows="2">${esc(c.t)}</textarea></label>`}
@@ -297,7 +319,7 @@ function render(){
   ${ruins.length?`<div class="card"><h3>Apontados na inspeção</h3><ul class="cklist">${ruins.map(x=>`<li><span>${esc(x.t)}${V.itens[x.id].o?`<br><small class="ref">${esc(V.itens[x.id].o)}</small>`:''}</span><span class="${V.itens[x.id].v==='ruim'?'no':''}">${V.itens[x.id].v==='ruim'?'Ruim':'Regular'}</span></li>`).join('')}</ul></div>`:''}
   ${V.melhorias.map((m,i)=>`<div class="card"><label class="f">Não conformidade / melhoria<textarea data-mel="${i}" data-f="t" rows="2">${esc(m.t)}</textarea></label><label class="f">Local<input data-mel="${i}" data-f="l" value="${esc(m.l)}"></label>${chips('mel'+i,[['alta','Alta','bad'],['media','Média','mid'],['baixa','Baixa']],m.p,'p')}${photoBox('mel'+i,false)}<div class="row" style="margin-top:10px"><button class="btn ghost" data-delmel="${i}">Remover</button></div></div>`).join('')}
   <div class="row"><button class="btn" data-act="addmel">＋ Adicionar ponto</button></div></div>`}
-  if(tab==='fotos'){const p=photoItems();h=`<div class="sec"><h2>Lista de fotos</h2><p class="lead">Fotos necessárias para o relatório fotográfico. Toque em um item para ir até ele.</p><div class="card"><ul class="cklist">${p.map(x=>{const n=(V.itens[x.id]?.fotos||[]).length;return `<li data-go="${x.id}" style="cursor:pointer"><span>${esc(x.t)}</span><span class="${n?'ok':'no'}">${n?n+' ✓':'pendente'}</span></li>`}).join('')}</ul></div>
+  if(tab==='fotos'){const p=[...photoItems().map(x=>[x.id,x.t,(V.itens[x.id]?.fotos||[]).length]),...V.sumps.map((s,i)=>['smp'+i,s.n||'Sump',(s.fotos||[]).length]),...V.pocos.map((s,i)=>['poc'+i,s.n||'Poço',(s.fotos||[]).length])];h=`<div class="sec"><h2>Lista de fotos</h2><p class="lead">Fotos necessárias para o relatório fotográfico. Toque em um item para ir até ele.</p><div class="card"><ul class="cklist">${p.map(([id,t,n])=>`<li data-go="${id}" style="cursor:pointer"><span>${esc(t)}</span><span class="${n?'ok':'no'}">${n?n+' ✓':'pendente'}</span></li>`).join('')}</ul></div>
   <div class="card"><h3>Exportar para o RVT</h3><p class="ref">Gera um .zip com as respostas e as fotos nomeadas por item. Envie pelo WhatsApp ou e-mail para a LL Ambiental. Exporte também no meio da visita, como cópia de segurança.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="export">Exportar vistoria</button></div></div></div>`}
   $('main').innerHTML=h;hydrate();
 }
@@ -314,36 +336,40 @@ async function compress(file){
 }
 async function addPhotos(id,files){
   const tgt=tgtOf(id);if(!tgt)return;tgt.fotos=tgt.fotos||[];
-  for(const f of files){st('Processando foto…');try{const b=await compress(f);const pid=newId();await putPhoto(pid,b);tgt.fotos.push(pid);touch()}catch(e){st('Falha na foto')}}
+  for(const f of files){st('Processando foto…');try{const b=await compress(f);const pid=newId();await putPhoto(pid,b);tgt.fotos.push(pid);tgt.legs=tgt.legs||[];while(tgt.legs.length<tgt.fotos.length)tgt.legs.push('');touch()}catch(e){st('Falha na foto')}}
   if(!idb)st('Fotos só na memória · exporte');render();
 }
 function confirmBox(msg,yes,lbl){$('dlg').innerHTML=`<div class="dlg"><div class="card"><p>${esc(msg)}</p><div class="row"><button class="btn" id="dy">${esc(lbl||'Remover')}</button><button class="btn ghost" id="dn">Cancelar</button></div></div></div>`;$('dy').onclick=()=>{$('dlg').innerHTML='';yes()};$('dn').onclick=()=>$('dlg').innerHTML=''}
 async function openVisit(id){
   let d=null;try{d=JSON.parse(localStorage.getItem(lsKey(id)))}catch(e){}if(!d)d=list.find(x=>x.id===id);
-  V=JSON.parse(JSON.stringify(d||blank({})));V.id=id;V.itens=V.itens||{};V.tanques=V.tanques||[];V.melhorias=V.melhorias||[];V.cond=V.cond||[];
+  V=JSON.parse(JSON.stringify(d||blank({})));V.id=id;V.itens=V.itens||{};V.tanques=V.tanques||[];V.melhorias=V.melhorias||[];V.cond=V.cond||[];V.sumps=V.sumps||[];V.pocos=V.pocos||[];
   tab='id';try{localStorage.setItem('rvt-last',id)}catch(e){}render();progress();scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-open],[data-go]');if(!t)return;
   if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0);return}
   if(t.dataset.open){openVisit(t.dataset.open);return}
-  if(t.dataset.go){tab=FICHA.some(x=>x.id===t.dataset.go)?'ficha':'insp';render();$('c-'+t.dataset.go)?.scrollIntoView({block:'start'});return}
+  if(t.dataset.go){const g=t.dataset.go;tab=g.startsWith('smp')?'sump':g.startsWith('poc')?'poco':FICHA.some(x=>x.id===g)?'ficha':'insp';render();$('c-'+t.dataset.go)?.scrollIntoView({block:'start'});return}
   if(t.dataset.set){const id=t.dataset.set,f=t.dataset.f,val=t.dataset.val;
     const o=tgtOf(id);if(o){o[f]=o[f]===val?'':val;touch()}
     render();return}
   if(t.dataset.multi){const o=it(t.dataset.multi);o.m=o.m||[];const v=t.dataset.val;o.m=o.m.includes(v)?o.m.filter(x=>x!==v):[...o.m,v];touch();render();return}
-  if(t.dataset.delph){const id=t.dataset.delph,i=+t.dataset.i;confirmBox('Remover esta foto da vistoria? Não dá para desfazer.',async()=>{const tgt=tgtOf(id);const [pid]=tgt.fotos.splice(i,1);touch();render();delPhoto(pid)});return}
+  if(t.dataset.delph){const id=t.dataset.delph,i=+t.dataset.i;confirmBox('Remover esta foto da vistoria? Não dá para desfazer.',async()=>{const tgt=tgtOf(id);const [pid]=tgt.fotos.splice(i,1);if(tgt.legs)tgt.legs.splice(i,1);touch();render();delPhoto(pid)});return}
   if(t.dataset.deltk){V.tanques.splice(+t.dataset.deltk,1);touch();render();return}
+  if(t.dataset.addsmp){const ty=t.dataset.addsmp,n=V.sumps.filter(s=>s.tipo===ty).length+1;V.sumps.push({n:'Sump '+ty.toLowerCase()+' '+n,tipo:ty,cons:'',sensor:'',liq:'',ved:'',o:'',fotos:[],legs:[]});touch();render();$('c-smp'+(V.sumps.length-1))?.scrollIntoView({block:'start'});return}
+  if(t.dataset.delsmp){const i=+t.dataset.delsmp;confirmBox('Remover este sump e as fotos dele?',()=>{(V.sumps[i].fotos||[]).forEach(delPhoto);V.sumps.splice(i,1);touch();render()});return}
+  if(t.dataset.delpoc){const i=+t.dataset.delpoc;confirmBox('Remover este poço e as fotos dele?',()=>{(V.pocos[i].fotos||[]).forEach(delPhoto);V.pocos.splice(i,1);touch();render()});return}
   if(t.dataset.delcnd){const i=+t.dataset.delcnd;confirmBox('Remover esta condicionante?',()=>{V.cond.splice(i,1);touch();render()});return}
   if(t.dataset.delmel){const i=+t.dataset.delmel;confirmBox('Remover este ponto de melhoria?',()=>{V.melhorias.splice(i,1);touch();render()});return}
   const a=t.dataset.act;
   if(a==='addtk'){V.tanques.push({n:'Tanque '+(V.tanques.length+1),modelo:'',par:'',p:'',vol:'',inst:'',fab:''});touch();render()}
+  if(a==='addpoc'){V.pocos.push({n:'Poço '+(V.pocos.length+1),tampa:'',ident:'',o:'',fotos:[],legs:[]});touch();render();scrollTo(0,document.body.scrollHeight)}
   if(a==='addcnd'){V.cond.push({t:'',v:'',o:'',fotos:[]});touch();render();scrollTo(0,document.body.scrollHeight)}
   if(a==='proximo'){confirmBox('Criar a vistoria do ano seguinte a partir desta? Esta vistoria continua salva como está.',()=>{save();
     const n=JSON.parse(JSON.stringify(V));const nid=(slug(n.meta.razao)||'posto').slice(0,40)+'-'+Date.now().toString(36);
     n.meta.anoRef=String((+n.meta.anoRef||new Date().getFullYear())+1);n.meta.data='';n.meta.tecnico='';n.meta.obs='';
     const keep={};for(const [k,v] of Object.entries(n.itens))if(v.lic)keep[k]={v:v.v,m:v.m,n:v.n,e:v.e,lic:true};n.itens=keep;
-    n.cond=(n.cond||[]).map(c=>({t:c.t,lic:c.lic,v:'',o:'',fotos:[]}));n.melhorias=[];n.origem='pre';n.iniciada=false;
+    n.cond=(n.cond||[]).map(c=>({t:c.t,lic:c.lic,v:'',o:'',fotos:[]}));n.sumps=(n.sumps||[]).map(s=>({n:s.n,tipo:s.tipo,cons:'',sensor:'',liq:'',ved:'',o:'',fotos:[],legs:[]}));n.pocos=(n.pocos||[]).map(s=>({n:s.n,tampa:'',ident:'',o:'',fotos:[],legs:[]}));n.melhorias=[];n.origem='pre';n.iniciada=false;
     n.criado=n.atualizado=new Date().toISOString();n.id=nid;delete n.exportado;
     try{localStorage.setItem(lsKey(nid),JSON.stringify(n))}catch(e){}loadList();openVisit(nid)},'Criar')}
   if(a==='addmel'){V.melhorias.push({t:'',l:'',p:'',fotos:[]});touch();render();scrollTo(0,document.body.scrollHeight)}
@@ -360,8 +386,11 @@ document.addEventListener('input',e=>{
   if(t.dataset.tk){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch();$('tka').innerHTML=tankAlerts();return}
   if(t.dataset.mel){V.melhorias[+t.dataset.mel][t.dataset.f]=t.value;touch()}
   if(t.dataset.cnd){V.cond[+t.dataset.cnd][t.dataset.f]=t.value;touch()}
+  if(t.dataset.smp){V.sumps[+t.dataset.smp][t.dataset.f]=t.value;touch()}
+  if(t.dataset.poc){V.pocos[+t.dataset.poc][t.dataset.f]=t.value;touch()}
+  if(t.dataset.leg){const o=tgtOf(t.dataset.leg);o.legs=o.legs||[];o.legs[+t.dataset.i]=t.value;touch()}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.imp&&t.files.length){importVisit(t.files[0]);return}if(t.dataset.ph&&t.files.length)addPhotos(t.dataset.ph,[...t.files]);if(t.dataset.tk&&t.tagName==='SELECT'){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.imp&&t.files.length){importVisit(t.files[0]);return}if(t.dataset.ph&&t.files.length)addPhotos(t.dataset.ph,[...t.files]);if(t.dataset.tk&&t.tagName==='SELECT'){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch()}if(t.dataset.smp&&t.tagName==='SELECT'){V.sumps[+t.dataset.smp][t.dataset.f]=t.value;touch()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 let instEvt=null;
 function showInst(){const b=$('inst');if(!b)return;b.innerHTML=instEvt?'<div class="card"><h3>Instalar no celular</h3><p class="ref">Cria um ícone na tela inicial e libera o uso sem internet.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="instalar">Instalar app</button></div></div>':''}
