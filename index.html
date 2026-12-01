@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vistoria RVT</title>
+<meta name="theme-color" content="#075570">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE: ferramenta de campo, prática, legível ao sol, uma mão no celular.
+   IDEA: prancheta de vistoria de posto: ficha numerada, carimbos S/N, fotos presas ao item.
+   PICTURE: o próprio formulário; cabeçalho petróleo LL com faixa ciano de progresso.
+   COLOUR and TYPE: petróleo #075570 dominante, ciano #2FBED8 apoio, âmbar só para alerta; Barlow Semi Condensed + Inter.
+   LAYOUT: uma coluna calma, abas roláveis fixas, cartões por item, botões de 44px. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fa,#0c1a20);--card:light-dark(#fff,#12262e);--ink:light-dark(#0f2730,#e4f1f6);--mute:light-dark(#567481,#8fb0bd);--line:light-dark(#d6e5eb,#24414c);--teal:#075570;--cyan:#2FBED8;--soft:light-dark(#DAEDF4,#173640);--warn:#b45309;--warnbg:light-dark(#fff4e0,#3a2a10);--bad:#b42318;--ok:#12805c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+header{background:var(--teal);color:#fff;padding:14px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top h1{font-size:22px}.brand{font-size:13px;opacity:.85}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.15);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex:none}
+.bar{height:5px;background:rgba(255,255,255,.2);margin:12px calc(-1*max(4vw,14px)) 0}.bar i{display:block;height:100%;background:var(--cyan);width:0;transition:width .4s}
+nav{display:flex;gap:4px;overflow-x:auto;margin:8px calc(-1*max(4vw,14px)) 0;padding:0 max(4vw,14px)}
+nav button{flex:none;background:none;border:0;color:#cfe9f2;font:600 15px Inter;padding:10px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:#fff;border-color:var(--cyan)}nav b{font-weight:500;opacity:.75;font-size:12px;margin-left:4px}
+main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 120px}
+.sec h2{font-size:26px;margin:6px 0 4px}.lead{color:var(--mute);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.card h3{font-size:18px;margin-bottom:2px}.ref{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Inter;cursor:pointer}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}.chip.on.n,.chip.on.bad{background:var(--bad);border-color:var(--bad)}.chip.on.mid{background:var(--warn);border-color:var(--warn)}
+label.f{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+input,textarea,select{width:100%;font:16px Inter;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:4px;min-height:44px}
+textarea{min-height:64px;resize:vertical}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}@media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.ph{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover}.ph button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:15px;cursor:pointer}
+.addph{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px dashed var(--cyan);color:var(--teal);font:600 15px Inter;cursor:pointer;background:none}
+:root[data-theme=dark] .addph{color:var(--cyan)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .addph{color:var(--cyan)}}
+.addph input{display:none}.need{font-size:12px;color:var(--warn);font-weight:600}
+.alert{background:var(--warnbg);border-left:4px solid var(--warn);padding:10px 12px;border-radius:8px;margin-top:10px;font-size:14px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--teal);color:#fff;font:600 16px Inter;cursor:pointer}
+.btn.ghost{background:none;color:var(--teal);border:1.5px solid var(--teal)}:root[data-theme=dark] .btn.ghost{color:var(--cyan);border-color:var(--cyan)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.visit{display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer}
+.visit small{color:var(--mute);display:block}.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tank{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 44px;gap:6px;align-items:end}
+@media(max-width:600px){.tank{grid-template-columns:repeat(2,minmax(0,1fr))}.tank .x{grid-column:span 2}}
+.x{min-height:44px;border:1.5px solid var(--line);background:var(--bg);color:var(--bad);border-radius:10px;font-size:18px;cursor:pointer}
+.cklist li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.cklist{list-style:none;padding:0;margin:0}
+.ok{color:var(--ok);font-weight:600}.no{color:var(--warn);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+.lic{display:inline-block;font:600 11px Inter;color:var(--teal);background:var(--soft);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.lic.alt{color:var(--warn);background:var(--warnbg)}
+:root[data-theme=dark] .lic:not(.alt){color:var(--cyan)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lic:not(.alt){color:var(--cyan)}}
+.tkbox{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.tkhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}@media(max-width:600px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tag.pre{background:var(--cyan);color:#06303f}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg .card{max-width:420px;width:100%}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><div><div class="brand">LL Ambiental · IN IAT 28/2026</div><h1 id="ttl">Vistoria de campo · RVT</h1></div><span class="pill" id="st">Abrindo…</span></div>
+  <div class="bar"><i id="prog"></i></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"><p class="empty">Carregando…</p></main>
+<div id="dlg"></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const SN=[['S','Sim'],['N','Não','n'],['NA','N/A']];
+const COND=[['bom','Bom'],['reg','Regular','mid'],['ruim','Ruim','bad'],['NA','N/A']];
+const DOCST=[['ok','Em dia'],['venc','Vencido','bad'],['falta','Não apresentado','mid'],['NA','N/A']];
+const FICHA=[
+ {id:'f1',t:'Piso da pista em concreto armado, superfície alisada, com drenagem oleosa (canaletas)',k:'sn',foto:1},
+ {id:'f2',t:'Piso da área de descarga em concreto armado, com drenagem oleosa (canaletas)',k:'sn',foto:1},
+ {id:'f3',t:'Descarga selada com restritor de mangueira',r:'NBR 15138',k:'sn',foto:1},
+ {id:'f4',t:'Respiro dos tanques com válvula de pressão e vácuo',r:'Art. 61–62',k:'sn',foto:1},
+ {id:'f5',t:'Spill dos tanques: câmara de contenção da descarga',r:'NBR 15118',k:'sn',foto:1},
+ {id:'f6',t:'Monitoramento intersticial',k:'sn',extra:'Aparelho / ano de instalação',foto:1},
+ {id:'f7',t:'Sensores de monitoramento em bombas e filtros',k:'sn',extra:'Aparelho / ano de instalação',foto:1},
+ {id:'f8',t:'Último teste de estanqueidade do SASC/SAAC',k:'sn',date:'Data do último teste'},
+ {id:'f9',t:'Área de armazenamento de resíduos Classe I',k:'sn',foto:1},
+ {id:'f10',t:'CSAO da área das pistas',k:'sn',extra:'Tipo e quantidade',foto:1},
+ {id:'f11',t:'CSAO independente para a área de lavagem',r:'Art. 74 §4º',k:'sn',extra:'Tipo',foto:1},
+ {id:'f11b',t:'CSAO: quantidade, volume e última manutenção',k:'txt',extra:'Ex.: 2 un · 1,2 m³ · limpeza 08/2026'},
+ {id:'f12',t:'Sump de bomba sob a unidade abastecedora',r:'NBR 15138',k:'sn',foto:1},
+ {id:'f13',t:'Canaleta interna à projeção da cobertura das bombas e da descarga',r:'NBR 14605',k:'sn',foto:1},
+ {id:'f14',t:'Sump do filtro de diesel',k:'sn',foto:1},
+ {id:'f15',t:'Tanques: tipo de parede',k:'multi',o:['Simples','Dupla (NBR 13212)','Jaquetado (NBR 13785)','Aéreo']},
+ {id:'f16',t:'Filtro de diesel',k:'multi',o:['Área descoberta','Área coberta','Piso concretado','Drenagem oleosa'],foto:1},
+ {id:'f17',t:'Drenagem pluvial independente da drenagem oleosa',r:'Art. 73, III',k:'sn'},
+ {id:'f18',t:'Esgoto sanitário',k:'multi',o:['Rede pública','Fossa séptica','Filtro biológico','Sumidouro']},
+ {id:'f19',t:'Área de troca de óleo',r:'Art. 65–66',k:'multi',o:['Não possui','Área descoberta','Área coberta','Piso concretado','Drenagem oleosa'],foto:1},
+ {id:'f20',t:'Óleo usado (OLUC)',r:'Art. 64',k:'multi',o:['Tambor','Tanque aéreo','Bacia de contenção','Área coberta','Tanque subterrâneo','Parede simples','Parede dupla','Monitoramento intersticial'],foto:1},
+ {id:'f21',t:'Lavagem de veículos',r:'Art. 67',k:'multi',o:['Não possui','Cobertura integral','Cobertura parcial','A céu aberto','Caixa de areia','CSAO própria','Filtro','Reuso'],foto:1},
+ {id:'f22',t:'Lançamento do efluente final da lavagem',k:'multi',o:['Não se aplica','Rede de esgoto','Solo','Galeria','Corpo hídrico','Reuso']},
+ {id:'f23',t:'Efluente final da drenagem oleosa (pista e tanques)',r:'Art. 77',k:'multi',o:['Rede de esgoto','Solo','Corpo hídrico','Galeria','Armazenado p/ terceiro']},
+ {id:'f24',t:'Abastecimento de água',r:'Art. 84',k:'multi',o:['Rede pública','Poço tubular profundo','Poço cacimba','Corpo hídrico','Mina','Possui outorga']},
+ {id:'f25',t:'Número de poços de monitoramento',r:'Art. 85–87',k:'num',foto:1},
+];
+const INSP=[
+ {id:'g1',t:'Fachada e identificação do posto',k:'foto',foto:1},
+ {id:'g2',t:'Vista geral da pista de abastecimento',k:'foto',foto:1},
+ {id:'g3',t:'Vista geral da área de tanques e descarga',k:'foto',foto:1},
+ {id:'i1',t:'Piso da pista: trincas, juntas, manchas de produto',k:'cond',foto:1},
+ {id:'i2',t:'Canaletas e grelhas da pista: limpeza e obstrução',k:'cond',foto:1},
+ {id:'i3',t:'Piso e canaletas da área de descarga',k:'cond',foto:1},
+ {id:'i4',t:'Sumps de bomba: limpeza, água ou produto acumulado, sensor',k:'cond',foto:1},
+ {id:'i5',t:'Spills: limpeza, tampa e vedação',k:'cond',foto:1},
+ {id:'i6',t:'Sumps de tanque e do filtro',k:'cond',foto:1},
+ {id:'i7',t:'Respiros: altura, válvulas, fixação',k:'cond',foto:1},
+ {id:'i8',t:'CSAO: tampa, compartimentos, placas, óleo e lodo acumulados',r:'Art. 74 §1º',k:'cond',foto:1},
+ {id:'i9',t:'Caixa de areia / módulo de retenção de sólidos',r:'Art. 73, I',k:'cond',foto:1},
+ {id:'i10',t:'Depósito de resíduos Classe I: cobertura, bacia, identificação, segregação',r:'Art. 80',k:'cond',foto:1},
+ {id:'i11',t:'Armazenamento de OLUC e embalagens',r:'Art. 64, 82',k:'cond',foto:1},
+ {id:'i12',t:'Troca de óleo e lubrificação: piso e contenção',k:'cond',foto:1},
+ {id:'i13',t:'Lavagem: piso, contenção, sistema de reuso',k:'cond',foto:1},
+ {id:'i14',t:'Poços de monitoramento: tampa, identificação, cadeado',k:'cond',foto:1},
+ {id:'i15',t:'Painel do SMDV: ligado, sem alarmes ativos',r:'Art. 63',k:'cond',foto:1},
+ {id:'i16',t:'Kit de emergência e material absorvente',k:'cond',foto:1},
+ {id:'i17',t:'Sistema de GNV (se houver)',r:'Art. 72',k:'cond',foto:1},
+];
+// v: validade em anos para alertar vencimento
+const DOCS=[
+ {id:'d1',t:'Laudos de efluente tratado — 4 trimestres',r:'Art. 76 · lab. com CCL',k:'doc',extra:'Trimestres apresentados (ex.: 1º, 2º, 3º)'},
+ {id:'d2',t:'Monitoramento preventivo — 2 campanhas semestrais (BTEX, HPA, TPH Fingerprint)',r:'Art. 85',k:'doc',extra:'Campanhas apresentadas'},
+ {id:'d3',t:'Análise semestral do poço de captação (BTEX, PAH, TPH)',r:'Art. 84',k:'doc'},
+ {id:'d4',t:'MTR / CDF dos resíduos Classe I',r:'Art. 81',k:'doc',extra:'Empresa coletora'},
+ {id:'d5',t:'Certificado de coleta de OLUC (coletor ANP com LO)',r:'Art. 82',k:'doc'},
+ {id:'d6',t:'Extrato dos sensores e relatório de eventos do SMDV',r:'Art. 98, VI',k:'doc',extra:'Houve alarme ou evento de vazamento?'},
+ {id:'d7',t:'Laudo de estanqueidade do SASC (tanques e linhas)',r:'Art. 60 · máx. 3 anos',k:'doc',v:3},
+ {id:'d8',t:'Teste hidrostático de sumps e spills',r:'Art. 60 §1º · máx. 1 ano',k:'doc',v:1},
+ {id:'d9',t:'Relatório de inspeção de tanques aéreos (Anexo IX)',r:'Art. 60 §6º',k:'doc'},
+ {id:'d10',t:'Laudo de manutenção das válvulas dos respiros (ou NF de troca)',r:'Art. 62 · anual',k:'doc',v:1},
+ {id:'d11',t:'Plano de manutenção e comprovantes',r:'Art. 98, IX',k:'doc'},
+ {id:'d12',t:'Laudo de manutenção do GNV',r:'Art. 72 · anual',k:'doc',v:1},
+ {id:'d13',t:'Destinação de efluente por terceiro: volume, AA, MTR, CADEF',r:'Art. 77, III',k:'doc'},
+ {id:'d14',t:'Comprovantes de limpeza da CSAO',k:'doc'},
+ {id:'d15',t:'Licença de Operação vigente',k:'doc',extra:'Nº e validade da LO'},
+];
+const TABS=[['id','Identificação'],['ficha','Ficha Anexo VIII'],['insp','Inspeção'],['docs','Documentos'],['cond','Condicionantes'],['mel','Melhorias'],['fotos','Fotos']];
+const CONDST=[['atende','Atende'],['nao','Não atende','n'],['NA','N/A']];
+let V=null,ref=null,storeOk=false,idb=null,tab='id',dirty=false,saving=false,timer=null,unsubList=null,list=[];
+const st=t=>$('st').textContent=t;
+const mem={},urls={};
+function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('rvt-campo',1);q.onupgradeneeded=()=>q.result.createObjectStore('fotos');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbDo(mode,fn){return new Promise(res=>{try{const t=idb.transaction('fotos',mode);const q=fn(t.objectStore('fotos'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
+async function putPhoto(id,b){mem[id]=b;if(idb)await idbDo('readwrite',s=>s.put(b,id))}
+async function getPhoto(id){if(mem[id])return mem[id];if(idb){const b=await idbDo('readonly',s=>s.get(id));if(b)return mem[id]=b}return null}
+function delPhoto(id){delete mem[id];if(idb)idbDo('readwrite',s=>s.delete(id))}
+async function hydrate(){for(const im of document.querySelectorAll('img[data-pid]')){const id=im.dataset.pid;if(!urls[id]){const b=await getPhoto(id);if(b)urls[id]=URL.createObjectURL(b)}if(urls[id])im.src=urls[id]}}
+function newId(){return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function slug(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+function crc32(u){let c=~0;for(let i=0;i<u.length;i++){c^=u[i];for(let k=0;k<8;k++)c=(c>>>1)^(0xEDB88320&-(c&1))}return ~c>>>0}
+function zip(files){const en=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){const nm=en.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const a=new DataView(new ArrayBuffer(30));a.setUint32(0,0x04034b50,true);a.setUint16(4,20,true);a.setUint16(6,0x0800,true);a.setUint16(12,0x21,true);a.setUint32(14,crc,true);a.setUint32(18,sz,true);a.setUint32(22,sz,true);a.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(a.buffer),nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz}
+ const cs=cen.reduce((x,y)=>x+y.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),de=new TextDecoder(),out={};let o=0;
+ while(o+30<=u.length&&d.getUint32(o,true)===0x04034b50){if(d.getUint16(o+8,true)!==0)throw new Error('zip compactado');const sz=d.getUint32(o+18,true),nl=d.getUint16(o+26,true),xl=d.getUint16(o+28,true);const name=de.decode(u.subarray(o+30,o+30+nl));const s=o+30+nl+xl;out[name]=u.slice(s,s+sz);o=s+sz}
+ return out}
+const ALLDEF=()=>[...FICHA,...INSP];
+function tgtOf(id,o){o=o||V;if(id.startsWith('mel'))return o.melhorias[+id.slice(3)];if(id.startsWith('cnd'))return (o.cond||[])[+id.slice(3)];return o===V?it(id):o.itens[id]}
+function photoLists(){const r=[];for(const [k,v] of Object.entries(V.itens))if(v.fotos&&v.fotos.length){const d=ALLDEF().find(x=>x.id===k);r.push([k,v,k+'_'+slug(d?d.t:k).slice(0,28)])}
+  V.melhorias.forEach((m,i)=>{if(m.fotos&&m.fotos.length)r.push(['mel'+i,m,'melhoria'+(i+1)])});(V.cond||[]).forEach((c,i)=>{if(c.fotos&&c.fotos.length)r.push(['cnd'+i,c,'condicionante'+(i+1)])});return r}
+async function exportVisit(){
+  st('Gerando arquivo…');const files=[],out=JSON.parse(JSON.stringify(V));const en=new TextEncoder();let miss=0;
+  for(const [k,v,base] of photoLists()){const names=[];
+    for(let i=0;i<v.fotos.length;i++){const b=await getPhoto(v.fotos[i]);if(!b){miss++;continue}const nm='fotos/'+base+'_'+(i+1)+'.jpg';files.push({name:nm,data:new Uint8Array(await b.arrayBuffer())});names.push(nm)}
+    const tgt=tgtOf(k,out);if(tgt)tgt.fotos=names}
+  out.exportado=new Date().toISOString();out.formato='LL-RVT-campo-1';
+  files.unshift({name:'vistoria.json',data:en.encode(JSON.stringify(out,null,1))});
+  const blob=zip(files),fn='vistoria_'+(slug(V.meta.razao)||'posto').slice(0,40)+'_'+(V.meta.anoRef||'')+'.zip';
+  const file=new File([blob],fn,{type:'application/zip'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:fn});st(miss?miss+' foto(s) faltando':'Exportado');return}}catch(e){if(e&&e.name==='AbortError'){st('Envio cancelado');return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+  st(miss?miss+' foto(s) faltando':'Salvo em Downloads');
+}
+async function importVisit(f){
+  try{const files=unzip(await f.arrayBuffer());const roots=Object.keys(files).filter(n=>/(^|\/)vistoria\.json$/.test(n));if(!roots.length)throw new Error('sem vistoria');
+    let n=0,last=null;
+    for(const r of roots){const pre=r.slice(0,r.length-'vistoria.json'.length);const j=JSON.parse(new TextDecoder().decode(files[r]));const map={};
+      for(const [nm,data] of Object.entries(files))if(nm.startsWith(pre+'fotos/')){const id=newId();await putPhoto(id,new Blob([data],{type:'image/jpeg'}));map[nm.slice(pre.length)]=id}
+      const fix=o=>{if(o&&o.fotos)o.fotos=o.fotos.map(x=>map[x]).filter(Boolean)};Object.values(j.itens||{}).forEach(fix);(j.melhorias||[]).forEach(fix);(j.cond||[]).forEach(fix);
+      const id=(slug(j.meta&&j.meta.razao)||'posto').slice(0,40)+'-'+Date.now().toString(36)+n;delete j.exportado;delete j.formato;
+      localStorage.setItem(lsKey(id),JSON.stringify(Object.assign(j,{id})));n++;last=id}
+    loadList();if(n===1)openVisit(last);else{V=null;render();scrollTo(0,0);st(n+' vistorias importadas')}}
+  catch(e){st(e&&e.name==='QuotaExceededError'?'Sem espaço no aparelho':'Arquivo inválido')}
+}
+function loadList(){list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rvt-')&&k!=='rvt-last'&&k!=='rvt-teste'){const d=JSON.parse(localStorage.getItem(k));list.push(Object.assign({},d,{id:k.slice(4)}))}}}catch(e){}list.sort((a,b)=>(b.atualizado||'').localeCompare(a.atualizado||''))}
+const it=id=>(V.itens[id]||(V.itens[id]={}));
+function blank(m){return{meta:Object.assign({razao:'',cnpj:'',ie:'',endereco:'',bairro:'',municipio:'',cep:'',utm:'',atividade:'',porte:'',licTipo:'',licNum:'',licValidade:'',protocolo:'',data:new Date().toISOString().slice(0,10),anoRef:String(new Date().getFullYear()),tecnico:'',email:'',telefone:'',instalacao:'',reforma:'',bombas:'',bicos:'',obs:''},m),tanques:[],itens:{},melhorias:[],cond:[],criado:new Date().toISOString(),atualizado:new Date().toISOString()}}
+function lsKey(id){return 'rvt-'+id}
+function backup(){try{localStorage.setItem(lsKey(V.id),JSON.stringify(V))}catch(e){storeOk=false}}
+function touch(){V.atualizado=new Date().toISOString();if(V.origem==='pre')V.iniciada=true;dirty=true;backup();st('Alterações…');clearTimeout(timer);timer=setTimeout(save,500);progress()}
+async function save(){if(!dirty)return;dirty=false;backup();st(storeOk?'Salvo no aparelho':'Não está salvando · exporte');}
+function photoItems(){return [...FICHA,...INSP].filter(x=>x.foto)}
+function progress(){
+  if(!V){$('prog').style.width='0';return}
+  const all=[...FICHA,...INSP.filter(x=>x.k!=='foto'),...DOCS];let done=0;
+  for(const x of all){const v=V.itens[x.id];if(v&&(v.v||(Array.isArray(v.m)&&v.m.length)||v.n))done++}
+  $('prog').style.width=Math.round(done/all.length*100)+'%';renderNav();
+}
+function counts(k){
+  const c=(arr)=>arr.filter(x=>{const v=V.itens[x.id];return v&&(v.v||(v.m&&v.m.length)||v.n)}).length;
+  if(k==='ficha')return c(FICHA)+'/'+FICHA.length;
+  if(k==='insp'){const a=INSP.filter(x=>x.k!=='foto');return c(a)+'/'+a.length}
+  if(k==='docs')return c(DOCS)+'/'+DOCS.length;
+  if(k==='mel')return String(V.melhorias.length);
+  if(k==='cond')return (V.cond||[]).filter(c=>c.v).length+'/'+(V.cond||[]).length;
+  if(k==='fotos'){const p=photoItems();return p.filter(x=>(V.itens[x.id]?.fotos||[]).length).length+'/'+p.length}
+  return '';
+}
+function renderNav(){
+  if(!V){$('nav').innerHTML='';return}
+  $('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}<b>${counts(k)}</b></button>`).join('')+`<button data-act="export">Exportar</button><button data-act="sair">Vistorias</button>`;
+}
+function chips(id,opts,cur,attr='v'){return `<div class="chips">${opts.map(([v,l,c])=>`<button class="chip ${c||''} ${cur===v?'on':''}" data-set="${id}" data-f="${attr}" data-val="${v}">${l}</button>`).join('')}</div>`}
+function photoBox(id,need){
+  const f=(tgtOf(id)||{}).fotos||[];
+  return `<div class="photos">${f.map((p,i)=>`<div class="ph"><img data-pid="${esc(p)}" alt="Foto ${i+1}" loading="lazy"><button data-delph="${id}" data-i="${i}" aria-label="Remover foto">×</button></div>`).join('')}
+  <label class="addph">＋ Foto<input type="file" accept="image/*" capture="environment" multiple data-ph="${id}"></label>${need&&!f.length?'<span class="need">foto pendente</span>':''}</div>`;
+}
+function alerts(x){
+  const v=V.itens[x.id]||{},m=v.m||[],out=[];
+  if((x.id==='f22'||x.id==='f23')&&m.includes('Solo'))out.push('Infiltração no solo é proibida mesmo com tratamento (Art. 77 §1º).');
+  if(x.id==='f17'&&v.v==='N')out.push('Águas pluviais não podem ir para o sistema de tratamento (Art. 73, III).');
+  if(x.id==='f11'&&v.v==='N'&&!(V.itens.f21?.m||[]).includes('Não possui'))out.push('A CSAO da lavagem não pode ser interligada às demais (Art. 74 §4º).');
+  if(x.id==='d6'&&/sim/i.test(v.e||''))out.push('Vazamento detectado exige Avaliação Preliminar e Investigação Confirmatória (Art. 91, III).');
+  if(x.v&&v.d&&V.meta.data){const lim=new Date(v.d+'T12:00');lim.setFullYear(lim.getFullYear()+x.v);if(lim<new Date(V.meta.data+'T12:00'))out.push('Vencido em '+lim.toLocaleDateString('pt-BR')+'.')}
+  if(x.id==='i15'&&v.v==='ruim')out.push('Alarme ativo no SMDV: registrar o evento e a providência adotada.');
+  return out.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
+}
+function card(x){
+  const v=V.itens[x.id]||{};let body='';
+  if(x.k==='sn')body=chips(x.id,SN,v.v);
+  if(x.k==='cond')body=chips(x.id,COND,v.v);
+  if(x.k==='doc')body=chips(x.id,DOCST,v.v)+`<div class="grid"><label class="f">Data do documento<input type="date" data-in="${x.id}" data-f="d" value="${esc(v.d)}"></label><label class="f">Emitido por<input data-in="${x.id}" data-f="emp" value="${esc(v.emp)}"></label></div>`;
+  if(x.k==='multi')body=`<div class="chips">${x.o.map(o=>`<button class="chip ${(v.m||[]).includes(o)?'on':''}" data-multi="${x.id}" data-val="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  if(x.k==='num')body=`<label class="f">Quantidade<input type="number" inputmode="numeric" min="0" data-in="${x.id}" data-f="n" value="${esc(v.n)}"></label>`;
+  if(x.k==='txt')body=`<input data-in="${x.id}" data-f="n" placeholder="${esc(x.extra)}" value="${esc(v.n)}">`;
+  if(x.extra&&x.k!=='txt')body+=`<label class="f">${esc(x.extra)}<input data-in="${x.id}" data-f="e" value="${esc(v.e)}"></label>`;
+  if(x.date)body+=`<label class="f">${esc(x.date)}<input type="date" data-in="${x.id}" data-f="d" value="${esc(v.d)}"></label>`;
+  if(x.k!=='foto'&&x.k!=='txt')body+=`<label class="f">Observação<textarea data-in="${x.id}" data-f="o" rows="2">${esc(v.o)}</textarea></label>`;
+  if(x.foto)body+=photoBox(x.id,true);
+  return `<div class="card" id="c-${x.id}"><h3>${esc(x.t)}${v.lic?'<span class="lic">da licença</span>':''}</h3>${x.r?`<div class="ref">${esc(x.r)}</div>`:''}${body}<div data-al="${x.id}">${alerts(x)}</div></div>`;
+}
+function licBadge(k){const L=V.meta._licv;if(!L||!(k in L))return '';const same=String(L[k]??'')===String(V.meta[k]??'');return same?'<span class="lic">da licença</span>':`<span class="lic alt">alterado · licença: ${esc(L[k]||'vazio')}</span>`}
+function field(k,l,type='text',extra=''){return `<label class="f">${l}<span id="lb-${k}">${licBadge(k)}</span><input type="${type}" data-meta="${k}" value="${esc(V.meta[k])}" ${extra}></label>`}
+function tankAlerts(){
+  const y=+V.meta.anoRef||new Date().getFullYear();
+  return V.tanques.filter(t=>t.fab&&y-(+t.fab)>=24).map(t=>`<div class="alert">${esc(t.n||'Tanque')} (fabricado em ${esc(t.fab)}) chega a 25 anos em ${(+t.fab)+25}: o pedido de remoção ou substituição deve ser protocolado com 120 dias de antecedência (Art. 57–58).</div>`).join('');
+}
+function render(){
+  if(!V)return renderList();
+  $('ttl').textContent=V.meta.razao||'Vistoria sem nome';renderNav();
+  let h='';
+  if(tab==='id'){const num='inputmode="numeric"';h=`<div class="sec"><h2>Identificação</h2><p class="lead">Cabeçalho da Ficha de Vistoria (Anexo VIII). Campos marcados "da licença" vieram da licença do posto: só confira e corrija se algo mudou.</p>
+  <div class="card"><h3>Empreendimento</h3><div class="grid">${field('razao','Razão social')}${field('cnpj','CNPJ','text',num)}${field('ie','Inscrição estadual','text',num)}${field('atividade','Atividade')}${field('endereco','Endereço')}${field('bairro','Bairro')}${field('municipio','Município / UF')}${field('cep','CEP','text',num)}${field('utm','Coordenadas UTM (E-N)')}${field('porte','Porte')}</div></div>
+  <div class="card"><h3>Licença vigente</h3><div class="grid">${field('licTipo','Tipo de licença')}${field('licNum','Número da licença')}${field('licValidade','Validade','date')}${field('protocolo','Protocolo')}</div></div>
+  <div class="card"><h3>Vistoria</h3><div class="grid">${field('data','Data da vistoria','date')}${field('anoRef','Ano de referência do RVT','number',num)}${field('tecnico','Técnico na vistoria')}${field('email','E-mail do responsável','email')}${field('telefone','Telefone','tel')}${field('instalacao','Data de instalação do posto','date')}${field('reforma','Data da última reforma','date')}${field('bombas','Nº de bombas','number',num)}${field('bicos','Nº de bicos','number',num)}</div>
+  <label class="f">Observações gerais<textarea data-meta="obs" rows="3">${esc(V.meta.obs)}</textarea></label></div>
+  <div class="card"><h3>Tanques</h3><p class="ref">Um por tanque. O ano de fabricação está na plaqueta.</p><div id="tks">${V.tanques.map((t,i)=>`<div class="tkbox"><div class="tkhead"><strong>${esc(t.n||'Tanque '+(i+1))}${t.lic?'<span class="lic">da licença</span>':''}</strong><button class="x" data-deltk="${i}" aria-label="Remover tanque">×</button></div><div class="grid3">
+  <label class="f">Identificação<input data-tk="${i}" data-f="n" value="${esc(t.n)}"></label><label class="f">Modelo<select data-tk="${i}" data-f="modelo">${['','Pleno','Bipartido','Tripartido'].map(o=>`<option ${t.modelo===o?'selected':''}>${o}</option>`).join('')}</select></label><label class="f">Parede<select data-tk="${i}" data-f="par">${['','Simples','Dupla','Jaquetado','Aéreo'].map(o=>`<option ${t.par===o?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label class="f">Volume (m³)<input data-tk="${i}" data-f="vol" inputmode="decimal" value="${esc(t.vol)}"></label><label class="f">Instalação<input type="date" data-tk="${i}" data-f="inst" value="${esc(t.inst)}"></label><label class="f">Ano de fabricação<input data-tk="${i}" data-f="fab" inputmode="numeric" placeholder="plaqueta" value="${esc(t.fab)}"></label></div>
+  <label class="f">Combustível(is)<input data-tk="${i}" data-f="p" value="${esc(t.p)}"></label></div>`).join('')}</div>
+  <div id="tka">${tankAlerts()}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="addtk">＋ Adicionar tanque</button></div></div>
+  <div class="card"><h3>Próximo ano</h3><p class="ref">Cria a vistoria do ano seguinte com identificação, tanques e condicionantes desta. Respostas, datas e fotos começam em branco.</p><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="proximo">Nova vistoria a partir desta</button></div></div></div>`}
+  if(tab==='ficha')h=`<div class="sec"><h2>Ficha Anexo VIII</h2><p class="lead">Itens da Ficha de Vistoria de Infraestrutura. O Art. 98, II cita o Anexo IX, mas a ficha é o Anexo VIII.</p>${FICHA.map(card).join('')}</div>`;
+  if(tab==='insp')h=`<div class="sec"><h2>Inspeção de detalhes</h2><p class="lead">Estado de conservação de cada estrutura. O que estiver Regular ou Ruim aparece em Melhorias.</p>${INSP.map(card).join('')}</div>`;
+  if(tab==='docs')h=`<div class="sec"><h2>Conferência de documentos</h2><p class="lead">Itens do Art. 98, conferidos no local. Com a data, o app avisa o que já venceu na data da vistoria.</p>${DOCS.map(card).join('')}</div>`;
+  if(tab==='cond')h=`<div class="sec"><h2>Condicionantes</h2><p class="lead">Condicionantes da licença que dá para verificar em campo. Marque se o posto atende e fotografe quando ajudar a comprovar.</p>
+  ${(V.cond||[]).length?'':'<p class="empty">Nenhuma condicionante carregada. Elas vêm na pré-vistoria preparada a partir da licença, ou podem ser adicionadas aqui.</p>'}
+  ${(V.cond||[]).map((c,i)=>`<div class="card"><h3>${c.lic?'':(i+1)+'. Adicionada em campo'}${c.lic?esc(c.t):''}${c.lic?'<span class="lic">da licença</span>':''}</h3>${c.lic?'':`<label class="f">Texto da condicionante<textarea data-cnd="${i}" data-f="t" rows="2">${esc(c.t)}</textarea></label>`}
+  ${chips('cnd'+i,CONDST,c.v)}<label class="f">Observação<textarea data-cnd="${i}" data-f="o" rows="2">${esc(c.o)}</textarea></label>${photoBox('cnd'+i,false)}${c.lic?'':`<div class="row" style="margin-top:10px"><button class="btn ghost" data-delcnd="${i}">Remover</button></div>`}</div>`).join('')}
+  <div class="row"><button class="btn ghost" data-act="addcnd">＋ Adicionar condicionante</button></div></div>`;
+  if(tab==='mel'){const ruins=INSP.filter(x=>['reg','ruim'].includes(V.itens[x.id]?.v));
+  h=`<div class="sec"><h2>Pontos de melhoria</h2><p class="lead">Não conformidades e propostas para o item I do RVT.</p>
+  ${ruins.length?`<div class="card"><h3>Apontados na inspeção</h3><ul class="cklist">${ruins.map(x=>`<li><span>${esc(x.t)}${V.itens[x.id].o?`<br><small class="ref">${esc(V.itens[x.id].o)}</small>`:''}</span><span class="${V.itens[x.id].v==='ruim'?'no':''}">${V.itens[x.id].v==='ruim'?'Ruim':'Regular'}</span></li>`).join('')}</ul></div>`:''}
+  ${V.melhorias.map((m,i)=>`<div class="card"><label class="f">Não conformidade / melhoria<textarea data-mel="${i}" data-f="t" rows="2">${esc(m.t)}</textarea></label><label class="f">Local<input data-mel="${i}" data-f="l" value="${esc(m.l)}"></label>${chips('mel'+i,[['alta','Alta','bad'],['media','Média','mid'],['baixa','Baixa']],m.p,'p')}${photoBox('mel'+i,false)}<div class="row" style="margin-top:10px"><button class="btn ghost" data-delmel="${i}">Remover</button></div></div>`).join('')}
+  <div class="row"><button class="btn" data-act="addmel">＋ Adicionar ponto</button></div></div>`}
+  if(tab==='fotos'){const p=photoItems();h=`<div class="sec"><h2>Lista de fotos</h2><p class="lead">Fotos necessárias para o relatório fotográfico. Toque em um item para ir até ele.</p><div class="card"><ul class="cklist">${p.map(x=>{const n=(V.itens[x.id]?.fotos||[]).length;return `<li data-go="${x.id}" style="cursor:pointer"><span>${esc(x.t)}</span><span class="${n?'ok':'no'}">${n?n+' ✓':'pendente'}</span></li>`}).join('')}</ul></div>
+  <div class="card"><h3>Exportar para o RVT</h3><p class="ref">Gera um .zip com as respostas e as fotos nomeadas por item. Envie pelo WhatsApp ou e-mail para a LL Ambiental. Exporte também no meio da visita, como cópia de segurança.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="export">Exportar vistoria</button></div></div></div>`}
+  $('main').innerHTML=h;hydrate();
+}
+function renderList(){
+  $('ttl').textContent='Vistoria de campo · RVT';$('nav').innerHTML='';$('prog').style.width='0';
+  setTimeout(showInst,0);$('main').innerHTML=`<div class="sec"><h2>Vistorias</h2><p class="lead">Tudo fica guardado neste celular, mesmo sem internet, até você exportar o arquivo.</p><div id="inst"></div><div id="chk">${storeOk?'':'<div class="alert">Este celular não está guardando os dados entre aberturas. Preencha e exporte antes de fechar a página.</div>'}</div>
+  <div class="card"><h3>Nova vistoria</h3><div class="grid"><label class="f">Razão social do posto<input id="nr"></label><label class="f">Município<input id="nm"></label></div><div class="row" style="margin-top:12px"><button class="btn" data-act="nova">Iniciar vistoria</button></div></div>
+  ${list.length?list.map(d=>{const m=d.meta||{};return `<div class="card visit" data-open="${esc(d.id)}"><div><strong>${esc(m.razao||'Sem nome')}</strong><small>${[esc(m.municipio),m.data?'vistoria '+esc(m.data.split('-').reverse().join('/')):''].filter(Boolean).join(' · ')}</small></div>${d.origem==='pre'&&!d.iniciada?`<span class="tag pre">A visitar · ${esc(m.anoRef)}</span>`:`<span class="tag">RVT ${esc(m.anoRef)}</span>`}</div>`}).join(''):`<p class="empty">Nenhuma vistoria ainda.</p>`}<div class="card"><h3>Abrir arquivo da LL Ambiental</h3><p class="ref">Abra o pacote de pré-vistorias enviado pelo escritório, ou um .zip exportado por este app para continuar o preenchimento.</p><label class="addph" style="margin-top:10px">Abrir arquivo .zip<input type="file" accept=".zip,application/zip" data-imp="1"></label></div></div>`;
+}
+function setNested(id,f,val){it(id)[f]=val;touch()}
+async function compress(file){
+  try{const bmp=await createImageBitmap(file);const s=Math.min(1,1800/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch(e){return file}
+}
+async function addPhotos(id,files){
+  const tgt=tgtOf(id);if(!tgt)return;tgt.fotos=tgt.fotos||[];
+  for(const f of files){st('Processando foto…');try{const b=await compress(f);const pid=newId();await putPhoto(pid,b);tgt.fotos.push(pid);touch()}catch(e){st('Falha na foto')}}
+  if(!idb)st('Fotos só na memória · exporte');render();
+}
+function confirmBox(msg,yes,lbl){$('dlg').innerHTML=`<div class="dlg"><div class="card"><p>${esc(msg)}</p><div class="row"><button class="btn" id="dy">${esc(lbl||'Remover')}</button><button class="btn ghost" id="dn">Cancelar</button></div></div></div>`;$('dy').onclick=()=>{$('dlg').innerHTML='';yes()};$('dn').onclick=()=>$('dlg').innerHTML=''}
+async function openVisit(id){
+  let d=null;try{d=JSON.parse(localStorage.getItem(lsKey(id)))}catch(e){}if(!d)d=list.find(x=>x.id===id);
+  V=JSON.parse(JSON.stringify(d||blank({})));V.id=id;V.itens=V.itens||{};V.tanques=V.tanques||[];V.melhorias=V.melhorias||[];V.cond=V.cond||[];
+  tab='id';try{localStorage.setItem('rvt-last',id)}catch(e){}render();progress();scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-open],[data-go]');if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0);return}
+  if(t.dataset.open){openVisit(t.dataset.open);return}
+  if(t.dataset.go){tab=FICHA.some(x=>x.id===t.dataset.go)?'ficha':'insp';render();$('c-'+t.dataset.go)?.scrollIntoView({block:'start'});return}
+  if(t.dataset.set){const id=t.dataset.set,f=t.dataset.f,val=t.dataset.val;
+    const o=tgtOf(id);if(o){o[f]=o[f]===val?'':val;touch()}
+    render();return}
+  if(t.dataset.multi){const o=it(t.dataset.multi);o.m=o.m||[];const v=t.dataset.val;o.m=o.m.includes(v)?o.m.filter(x=>x!==v):[...o.m,v];touch();render();return}
+  if(t.dataset.delph){const id=t.dataset.delph,i=+t.dataset.i;confirmBox('Remover esta foto da vistoria? Não dá para desfazer.',async()=>{const tgt=tgtOf(id);const [pid]=tgt.fotos.splice(i,1);touch();render();delPhoto(pid)});return}
+  if(t.dataset.deltk){V.tanques.splice(+t.dataset.deltk,1);touch();render();return}
+  if(t.dataset.delcnd){const i=+t.dataset.delcnd;confirmBox('Remover esta condicionante?',()=>{V.cond.splice(i,1);touch();render()});return}
+  if(t.dataset.delmel){const i=+t.dataset.delmel;confirmBox('Remover este ponto de melhoria?',()=>{V.melhorias.splice(i,1);touch();render()});return}
+  const a=t.dataset.act;
+  if(a==='addtk'){V.tanques.push({n:'Tanque '+(V.tanques.length+1),modelo:'',par:'',p:'',vol:'',inst:'',fab:''});touch();render()}
+  if(a==='addcnd'){V.cond.push({t:'',v:'',o:'',fotos:[]});touch();render();scrollTo(0,document.body.scrollHeight)}
+  if(a==='proximo'){confirmBox('Criar a vistoria do ano seguinte a partir desta? Esta vistoria continua salva como está.',()=>{save();
+    const n=JSON.parse(JSON.stringify(V));const nid=(slug(n.meta.razao)||'posto').slice(0,40)+'-'+Date.now().toString(36);
+    n.meta.anoRef=String((+n.meta.anoRef||new Date().getFullYear())+1);n.meta.data='';n.meta.tecnico='';n.meta.obs='';
+    const keep={};for(const [k,v] of Object.entries(n.itens))if(v.lic)keep[k]={v:v.v,m:v.m,n:v.n,e:v.e,lic:true};n.itens=keep;
+    n.cond=(n.cond||[]).map(c=>({t:c.t,lic:c.lic,v:'',o:'',fotos:[]}));n.melhorias=[];n.origem='pre';n.iniciada=false;
+    n.criado=n.atualizado=new Date().toISOString();n.id=nid;delete n.exportado;
+    try{localStorage.setItem(lsKey(nid),JSON.stringify(n))}catch(e){}loadList();openVisit(nid)},'Criar')}
+  if(a==='addmel'){V.melhorias.push({t:'',l:'',p:'',fotos:[]});touch();render();scrollTo(0,document.body.scrollHeight)}
+  if(a==='sair'){save();loadList();V=null;ref=null;try{localStorage.removeItem('rvt-last')}catch(e){}render();scrollTo(0,0)}
+  if(a==='export'){save();exportVisit()}
+  if(a==='copy'){navigator.clipboard.writeText(JSON.stringify(V,null,1)).then(()=>$('cpy').textContent='Copiado.',()=>$('cpy').textContent='Não foi possível copiar.')}
+  if(a==='nova'){const r=$('nr').value.trim();if(!r){$('nr').focus();return}const id=(r.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'posto')+'-'+Date.now().toString(36);
+    V=blank({razao:r,municipio:$('nm').value.trim()});V.id=id;ref=null;tab='id';dirty=true;backup();try{localStorage.setItem('rvt-last',id)}catch(e){}save();render();progress()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;if(!V)return;
+  if(t.dataset.meta){V.meta[t.dataset.meta]=t.value;const lb=$('lb-'+t.dataset.meta);if(lb)lb.innerHTML=licBadge(t.dataset.meta);if(t.dataset.meta==='razao')$('ttl').textContent=t.value||'Vistoria sem nome';touch();if(t.dataset.meta==='anoRef'&&$('tka'))$('tka').innerHTML=tankAlerts();return}
+  if(t.dataset.in){setNested(t.dataset.in,t.dataset.f,t.value);const box=document.querySelector(`[data-al="${t.dataset.in}"]`);const x=[...FICHA,...INSP,...DOCS].find(y=>y.id===t.dataset.in);if(box&&x)box.innerHTML=alerts(x);return}
+  if(t.dataset.tk){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch();$('tka').innerHTML=tankAlerts();return}
+  if(t.dataset.mel){V.melhorias[+t.dataset.mel][t.dataset.f]=t.value;touch()}
+  if(t.dataset.cnd){V.cond[+t.dataset.cnd][t.dataset.f]=t.value;touch()}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.imp&&t.files.length){importVisit(t.files[0]);return}if(t.dataset.ph&&t.files.length)addPhotos(t.dataset.ph,[...t.files]);if(t.dataset.tk&&t.tagName==='SELECT'){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+let instEvt=null;
+function showInst(){const b=$('inst');if(!b)return;b.innerHTML=instEvt?'<div class="card"><h3>Instalar no celular</h3><p class="ref">Cria um ícone na tela inicial e libera o uso sem internet.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="instalar">Instalar app</button></div></div>':''}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;showInst()});
+addEventListener('appinstalled',()=>{instEvt=null;showInst()});
+document.addEventListener('click',async e=>{if(e.target.closest('[data-act=instalar]')&&instEvt){instEvt.prompt();await instEvt.userChoice;instEvt=null;showInst()}});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{
+  try{localStorage.setItem('rvt-teste','1');storeOk=localStorage.getItem('rvt-teste')==='1';localStorage.removeItem('rvt-teste')}catch(e){storeOk=false}
+  idb=await idbOpen();
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  st(storeOk&&idb?'Salvo no aparelho':'Atenção: exporte antes de fechar');
+  loadList();let last=null;try{last=localStorage.getItem('rvt-last')}catch(e){}
+  if(last&&list.some(x=>x.id===last))openVisit(last);else render();
+})();
+}
+</script>
+</body>
+</html>
