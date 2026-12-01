@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vistoria RVT</title>
-<meta name="theme-color" content="#075570">
+<meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,19 +14,20 @@
    PICTURE: o próprio formulário; cabeçalho petróleo LL com faixa ciano de progresso.
    COLOUR and TYPE: petróleo #075570 dominante, ciano #2FBED8 apoio, âmbar só para alerta; Barlow Semi Condensed + Inter.
    LAYOUT: uma coluna calma, abas roláveis fixas, cartões por item, botões de 44px. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f8fa,#0c1a20);--card:light-dark(#fff,#12262e);--ink:light-dark(#0f2730,#e4f1f6);--mute:light-dark(#567481,#8fb0bd);--line:light-dark(#d6e5eb,#24414c);--teal:#075570;--cyan:#2FBED8;--soft:light-dark(#DAEDF4,#173640);--warn:#b45309;--warnbg:light-dark(#fff4e0,#3a2a10);--bad:#b42318;--ok:#12805c}
+:root{color-scheme:light dark;--bg:light-dark(#f4f8fa,#0c1a20);--card:light-dark(#fff,#12262e);--ink:light-dark(#0f2730,#e4f1f6);--mute:light-dark(#567481,#8fb0bd);--line:light-dark(#d6e5eb,#24414c);--teal:#05576F;--grey:#638B97;--grad:linear-gradient(90deg,#44D9EF,#58BB9F,#AED68F);--cyan:#2FBED8;--soft:light-dark(#DAEDF4,#173640);--warn:#b45309;--warnbg:light-dark(#fff4e0,#3a2a10);--bad:#b42318;--ok:#2f8f6a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Barlow Semi Condensed",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-header{background:var(--teal);color:#fff;padding:14px max(4vw,14px) 0;position:sticky;top:0;z-index:5}
+header{background:#fff;color:var(--teal);padding:12px max(4vw,14px) 0;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 #d6e5eb,0 4px 14px rgba(5,87,111,.06)}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.top h1{font-size:22px}.brand{font-size:13px;opacity:.85}
-.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.15);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex:none}
-.bar{height:5px;background:rgba(255,255,255,.2);margin:12px calc(-1*max(4vw,14px)) 0}.bar i{display:block;height:100%;background:var(--cyan);width:0;transition:width .4s}
+.top img{height:32px;width:auto;display:block}.sub1{font-size:12px;color:var(--grey);margin-top:2px;letter-spacing:.01em}
+header h1{font-size:22px;color:var(--teal);margin-top:10px}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:#DAEDF4;color:var(--teal);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;flex:none}
+.bar{height:5px;background:#e6f1f4;margin:10px calc(-1*max(4vw,14px)) 0}.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .4s}
 nav{display:flex;gap:4px;overflow-x:auto;margin:8px calc(-1*max(4vw,14px)) 0;padding:0 max(4vw,14px)}
-nav button{flex:none;background:none;border:0;color:#cfe9f2;font:600 15px Inter;padding:10px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
-nav button.on{color:#fff;border-color:var(--cyan)}nav b{font-weight:500;opacity:.75;font-size:12px;margin-left:4px}
+nav button{flex:none;background:none;border:0;color:var(--grey);font:600 15px Inter;padding:10px 12px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--teal);border-color:#2FBED8}nav b{font-weight:500;opacity:.75;font-size:12px;margin-left:4px}
 main{max-width:760px;margin:0 auto;padding:16px max(4vw,14px) 120px}
 .sec h2{font-size:26px;margin:6px 0 4px}.lead{color:var(--mute);margin:0 0 14px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
@@ -59,6 +60,7 @@ textarea{min-height:64px;resize:vertical}
 .x{min-height:44px;border:1.5px solid var(--line);background:var(--bg);color:var(--bad);border-radius:10px;font-size:18px;cursor:pointer}
 .cklist li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}.cklist{list-style:none;padding:0;margin:0}
 .ok{color:var(--ok);font-weight:600}.no{color:var(--warn);font-weight:600}
+.cred{text-align:center;font-size:13px;color:var(--mute);padding:0 16px 28px;margin-top:-90px}.cred strong{color:var(--ink);font-weight:600}
 .empty{text-align:center;color:var(--mute);padding:30px 10px}
 .lic{display:inline-block;font:600 11px Inter;color:var(--teal);background:var(--soft);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:middle}
 .lic.alt{color:var(--warn);background:var(--warnbg)}
@@ -74,11 +76,13 @@ textarea{min-height:64px;resize:vertical}
 </head>
 <body>
 <header>
-  <div class="top"><div><div class="brand">LL Ambiental · IN IAT 28/2026</div><h1 id="ttl">Vistoria de campo · RVT</h1></div><span class="pill" id="st">Abrindo…</span></div>
+  <div class="top"><div><img src="logo.png" alt="LL Ambiental" width="148" height="32"><div class="sub1">Vistoria RVT · IN IAT 28/2026</div></div><span class="pill" id="st">Abrindo…</span></div>
+  <h1 id="ttl">Vistoria de campo · RVT</h1>
   <div class="bar"><i id="prog"></i></div>
   <nav id="nav"></nav>
 </header>
 <main id="main"><p class="empty">Carregando…</p></main>
+<footer class="cred">Desenvolvido por <strong>João Gabriel Antunes da Rosa</strong> · LL Ambiental</footer>
 <div id="dlg"></div>
 <script>
 {
@@ -131,7 +135,7 @@ const INSP=[
  {id:'i11',t:'Armazenamento de OLUC e embalagens',r:'Art. 64, 82',k:'cond',foto:1},
  {id:'i12',t:'Troca de óleo e lubrificação: piso e contenção',k:'cond',foto:1},
  {id:'i13',t:'Lavagem: piso, contenção, sistema de reuso',k:'cond',foto:1},
- {id:'i15',t:'Painel do SMDV: ligado, sem alarmes ativos',r:'Art. 63',k:'cond',foto:1},
+ {id:'i15',t:'Painel e extrato do SMDV: ligado, sem alarmes ativos',r:'Art. 63 · Art. 98, VI',k:'cond',foto:1,leg:1,ask:['alarme','Houve alarme ou evento de vazamento no período?']},
  {id:'i16',t:'Kit de emergência e material absorvente',k:'cond',foto:1},
  {id:'i17',t:'Sistema de GNV (se houver)',r:'Art. 72',k:'cond',foto:1},
 ];
@@ -153,7 +157,7 @@ const DOCS=[
  {id:'d14',t:'Comprovantes de limpeza da CSAO',k:'doc'},
  {id:'d15',t:'Licença de Operação vigente',k:'doc',extra:'Nº e validade da LO'},
 ];
-const TABS=[['id','Identificação'],['ficha','Ficha Anexo VIII'],['sump','Sumps'],['poco','Poços'],['insp','Inspeção'],['docs','Documentos'],['cond','Condicionantes'],['mel','Melhorias'],['fotos','Fotos']];
+const TABS=[['id','Identificação'],['ficha','Ficha Anexo VIII'],['sump','Sumps'],['poco','Poços'],['insp','Inspeção'],['cond','Condicionantes'],['mel','Melhorias'],['fotos','Fotos']];
 const SUMPT=['Bomba','Tanque','Filtro de diesel','Descarga'];
 const SENS=[['ok','Funcionando'],['falha','Com falha','bad'],['sem','Sem sensor','mid']];
 const LIQ=[['seco','Seco'],['agua','Água','mid'],['produto','Produto','bad']];
@@ -220,7 +224,7 @@ async function save(){if(!dirty)return;dirty=false;backup();st(storeOk?'Salvo no
 function photoItems(){return [...FICHA,...INSP].filter(x=>x.foto)}
 function progress(){
   if(!V){$('prog').style.width='0';return}
-  const all=[...FICHA,...FSUMP,...INSP.filter(x=>x.k!=='foto'),...DOCS];let done=0;
+  const all=[...FICHA,...FSUMP,...INSP.filter(x=>x.k!=='foto')];let done=0;
   for(const x of all){const v=V.itens[x.id];if(v&&(v.v||(Array.isArray(v.m)&&v.m.length)||v.n))done++}
   $('prog').style.width=Math.round(done/all.length*100)+'%';renderNav();
 }
@@ -255,6 +259,7 @@ function alerts(x){
   if(x.id==='d6'&&/sim/i.test(v.e||''))out.push('Vazamento detectado exige Avaliação Preliminar e Investigação Confirmatória (Art. 91, III).');
   if(x.v&&v.d&&V.meta.data){const lim=new Date(v.d+'T12:00');lim.setFullYear(lim.getFullYear()+x.v);if(lim<new Date(V.meta.data+'T12:00'))out.push('Vencido em '+lim.toLocaleDateString('pt-BR')+'.')}
   if(x.id==='i15'&&v.v==='ruim')out.push('Alarme ativo no SMDV: registrar o evento e a providência adotada.');
+  if(x.id==='i15'&&v.alarme==='S')out.push('Evento de vazamento registrado: exige Avaliação Preliminar e Investigação Confirmatória (Art. 91, III). Fotografe o extrato com a data do evento.');
   return out.map(a=>`<div class="alert">${esc(a)}</div>`).join('');
 }
 function card(x){
@@ -265,6 +270,7 @@ function card(x){
   if(x.k==='multi')body=`<div class="chips">${x.o.map(o=>`<button class="chip ${(v.m||[]).includes(o)?'on':''}" data-multi="${x.id}" data-val="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
   if(x.k==='num')body=`<label class="f">Quantidade<input type="number" inputmode="numeric" min="0" data-in="${x.id}" data-f="n" value="${esc(v.n)}"></label>`;
   if(x.k==='txt')body=`<input data-in="${x.id}" data-f="n" placeholder="${esc(x.extra)}" value="${esc(v.n)}">`;
+  if(x.ask)body+=`<div class="mini">${esc(x.ask[1])}</div>`+chips(x.id,[['S','Sim','n'],['N','Não']],v[x.ask[0]],x.ask[0]);
   if(x.extra&&x.k!=='txt')body+=`<label class="f">${esc(x.extra)}<input data-in="${x.id}" data-f="e" value="${esc(v.e)}"></label>`;
   if(x.date)body+=`<label class="f">${esc(x.date)}<input type="date" data-in="${x.id}" data-f="d" value="${esc(v.d)}"></label>`;
   if(x.k!=='foto'&&x.k!=='txt')body+=`<label class="f">Observação<textarea data-in="${x.id}" data-f="o" rows="2">${esc(v.o)}</textarea></label>`;
@@ -294,7 +300,7 @@ function render(){
   <div id="tka">${tankAlerts()}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="addtk">＋ Adicionar tanque</button></div></div>
   <div class="card"><h3>Próximo ano</h3><p class="ref">Cria a vistoria do ano seguinte com identificação, tanques e condicionantes desta. Respostas, datas e fotos começam em branco.</p><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="proximo">Nova vistoria a partir desta</button></div></div></div>`}
   if(tab==='ficha')h=`<div class="sec"><h2>Ficha Anexo VIII</h2><p class="lead">Itens da Ficha de Vistoria de Infraestrutura. O Art. 98, II cita o Anexo IX, mas a ficha é o Anexo VIII.</p>${FICHA.map(card).join('')}</div>`;
-  if(tab==='insp')h=`<div class="sec"><h2>Inspeção de detalhes</h2><p class="lead">Estado de conservação de cada estrutura. O que estiver Regular ou Ruim aparece em Melhorias.</p>${INSP.map(card).join('')}</div>`;
+  if(tab==='insp')h=`<div class="sec"><h2>Inspeção de detalhes</h2><p class="lead">Estado de conservação de cada estrutura. O que estiver Regular ou Ruim aparece em Melhorias. No painel do SMDV, fotografe também o extrato dos sensores.</p>${INSP.map(card).join('')}</div>`;
   if(tab==='docs')h=`<div class="sec"><h2>Conferência de documentos</h2><p class="lead">Itens do Art. 98, conferidos no local. Com a data, o app avisa o que já venceu na data da vistoria.</p>${DOCS.map(card).join('')}</div>`;
   if(tab==='sump')h=`<div class="sec"><h2>Sumps</h2><p class="lead">Tudo sobre as câmaras de contenção num lugar só. Cadastre cada sump separadamente, com fotos e observação em cada foto.</p>${FSUMP.map(card).join('')}
   ${V.sumps.map((s,i)=>`<div class="card" id="c-smp${i}"><div class="tkhead"><h3>${esc(s.n||'Sump '+(i+1))}</h3><button class="x" data-delsmp="${i}" aria-label="Remover sump">×</button></div>
