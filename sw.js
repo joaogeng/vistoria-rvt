@@ -1,6 +1,6 @@
 // Vistoria RVT · LL Ambiental — funciona offline.
 // Ao alterar o app, troque a versão abaixo para forçar a atualização.
-const CACHE = 'vistoria-rvt-v13';
+const CACHE = 'vistoria-rvt-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './logo.png', './logo-dark.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
