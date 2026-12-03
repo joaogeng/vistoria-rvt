@@ -47,6 +47,11 @@ dialog.sheet h3{font-size:20px;margin-bottom:6px}
 .mlist button,.mlist label{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font:500 16px var(--font-body);text-align:left;cursor:pointer}
 .mlist .danger{color:var(--bad)}.mlist small{display:block;color:var(--mute);font-size:13px}
 .msep{height:12px}
+.visit.selmode{position:relative;padding-left:52px}
+.visit.selmode::before{content:"";position:absolute;left:16px;top:50%;width:22px;height:22px;margin-top:-11px;border:2px solid var(--line);border-radius:6px;background:var(--card)}
+.visit.selmode.on{border-color:var(--teal)}.visit.selmode.on::before{background:var(--teal);border-color:var(--teal);box-shadow:inset 0 0 0 4px var(--card)}
+.selbar{align-items:center}
+.btn.danger{background:var(--bad)}
 .btn:active,.hbtn:active,.chip:active,nav button:active,.mlist button:active{transform:scale(.97)}
 .btn,.hbtn,.chip{transition:transform .12s,background-color .15s,border-color .15s}
 button:disabled,input:disabled{opacity:.5;cursor:not-allowed}
@@ -407,16 +412,22 @@ async function exportVisit(modo){
 }
 async function importVisit(f){
   try{let buf=await f.arrayBuffer();if(new TextDecoder().decode(new Uint8Array(buf,0,5))==='%PDF-'){buf=pdfUnwrap(buf);if(!buf)throw new Error('pdf sem anexo')}const files=unzip(buf);const roots=Object.keys(files).filter(n=>/(^|\/)vistoria\.json$/.test(n));if(!roots.length)throw new Error('sem vistoria');
-    let n=0,last=null;
+    let n=0,last=null,trocadas=0,completadas=0;const cn=x=>String(x||'').replace(/\D/g,'')||norm2(x);
+    const existentes=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rvt-')&&k!=='rvt-last'&&k!=='rvt-teste'&&k!=='rvt-ord'&&k!=='rvt-tema'){try{const d=JSON.parse(localStorage.getItem(k));if(d&&d.meta)existentes.push([k,d])}catch(e){}}}}catch(e){}
     for(const r of roots){const pre=r.slice(0,r.length-'vistoria.json'.length);const j=JSON.parse(new TextDecoder().decode(files[r]));const map={};
       for(const [nm,data] of Object.entries(files))if(nm.startsWith(pre+'fotos/')){const id=newId();await putPhoto(id,new Blob([data],{type:'image/jpeg'}));map[nm.slice(pre.length)]=id}
       const fix=o=>{if(o&&o.fotos){const L=o.legs||[],f=[],l=[];o.fotos.forEach((x,i)=>{if(map[x]){f.push(map[x]);l.push(L[i]||'')}});o.fotos=f;o.legs=l}};Object.values(j.itens||{}).forEach(fix);['melhorias','cond','sumps','pocos','aguas','efls'].forEach(k=>(j[k]||[]).forEach(fix));(j.chamines||[]).forEach(c=>{fix(c.pf);fix(c.pe)});
+      if(j.origem==='pre'){const chave=(j.tipo||'posto')+'|'+cn(j.meta&&j.meta.cnpj)+'|'+norm2(j.meta&&j.meta.razao);let pulou=false;
+        for(const [k,d] of existentes){if(((d.tipo||'posto')+'|'+cn(d.meta.cnpj)+'|'+norm2(d.meta.razao))!==chave||d.origem!=='pre')continue;
+          if(!d.iniciada){localStorage.removeItem(k);trocadas++}
+          else{let mud=false;for(const f of ['aguas','efls','chamines','res','licDados','avisos'])if((!d[f]||!Object.keys(d[f]).length)&&j[f]&&Object.keys(j[f]).length){d[f]=j[f];mud=true}if(mud){localStorage.setItem(k,JSON.stringify(d));completadas++}pulou=true}}
+        if(pulou)continue}
       const id=(slug(j.meta&&j.meta.razao)||'posto').slice(0,40)+'-'+Date.now().toString(36)+n;delete j.exportado;delete j.formato;
       localStorage.setItem(lsKey(id),JSON.stringify(Object.assign(j,{id})));n++;last=id}
-    loadList();if(n===1)openVisit(last);else{V=null;render();scrollTo(0,0);st(n+' vistorias importadas')}}
+    loadList();if(n===1&&!trocadas)openVisit(last);else{V=null;render();scrollTo(0,0);st(n+' importadas'+(trocadas?', '+trocadas+' substituídas':'')+(completadas?', '+completadas+' já iniciadas completadas':''))}}
   catch(e){st(e&&e.name==='QuotaExceededError'?'Sem espaço no aparelho':'Arquivo inválido')}
 }
-function loadList(){list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rvt-')&&k!=='rvt-last'&&k!=='rvt-teste'){const d=JSON.parse(localStorage.getItem(k));list.push(Object.assign({},d,{id:k.slice(4)}))}}}catch(e){}const pend=d=>d.origem==='pre'&&!d.iniciada;list.sort((a,b)=>pend(a)-pend(b)||(pend(a)?(a.meta?.municipio||'').localeCompare(b.meta?.municipio||'')||(a.meta?.razao||'').localeCompare(b.meta?.razao||''):(b.atualizado||'').localeCompare(a.atualizado||'')))}
+function loadList(){list=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('rvt-')&&!['rvt-last','rvt-teste','rvt-ord','rvt-tema'].includes(k)){try{const d=JSON.parse(localStorage.getItem(k));if(d&&typeof d==='object'&&d.meta)list.push(Object.assign({},d,{id:k.slice(4)}))}catch(e){}}}}catch(e){}const pend=d=>d.origem==='pre'&&!d.iniciada;list.sort((a,b)=>pend(a)-pend(b)||(pend(a)?(a.meta?.municipio||'').localeCompare(b.meta?.municipio||'')||(a.meta?.razao||'').localeCompare(b.meta?.razao||''):(b.atualizado||'').localeCompare(a.atualizado||'')))}
 const it=id=>(V.itens[id]||(V.itens[id]={}));
 function blank(m,tipo){return{tipo:tipo||'posto',mods:[],meta:Object.assign({razao:'',cnpj:'',ie:'',endereco:'',bairro:'',municipio:'',cep:'',utm:'',atividade:'',porte:'',licTipo:'',licNum:'',licValidade:'',protocolo:'',data:new Date().toISOString().slice(0,10),anoRef:String(new Date().getFullYear()),tecnico:'',acomp:'',exig:'',freq:'',atividadeEsp:'',email:'',telefone:'',instalacao:'',reforma:'',bombas:'',bicos:'',obs:''},m),tanques:[],itens:{},melhorias:[],cond:[],sumps:[],pocos:[],criado:new Date().toISOString(),atualizado:new Date().toISOString()}}
 function lsKey(id){return 'rvt-'+id}
@@ -609,6 +620,8 @@ function render(){
   <div class="card"><h3>Exportar para o RVT</h3><p class="ref">"Enviar" abre direto a lista de apps do celular (WhatsApp, e-mail, Drive) com um PDF: a capa traz o resumo e os pontos de melhoria, as páginas seguintes mostram as fotos com legenda, e as respostas vão anexadas dentro dele. Envie também no meio da visita, como cópia de segurança. Salvar o .zip no celular fica no menu ⋮.</p><div class="row" style="margin-top:10px"><button class="btn" data-act="export">Enviar vistoria</button></div></div></div>`}
   $('main').innerHTML=h;hydrate();
 }
+let selMode=false,sel=new Set();
+function fotosDe(d){const fs=[],add=o=>(o&&o.fotos||[]).forEach(p=>fs.push(p));Object.values(d.itens||{}).forEach(add);['melhorias','cond','sumps','pocos','aguas','efls'].forEach(k=>(d[k]||[]).forEach(add));(d.chamines||[]).forEach(c=>{add(c.pf);add(c.pe)});return fs}
 let fAno=null,fTipo='todos',fBusca='',fOrd=(()=>{try{return localStorage.getItem('rvt-ord')||'mun'}catch(e){return 'mun'}})();
 const norm2=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const anoDe=d=>{const m=d.meta||{};if(d.origem==='pre'&&!d.iniciada)return 'A visitar';return (m.data||'').slice(0,4)||m.anoRef||(d.atualizado||'').slice(0,4)||'Sem data'};
@@ -624,19 +637,19 @@ function menuVisita(){const pi=isI();sheet(`<h3>Mais ações</h3><p class="ref">
   <button data-act="sair">Voltar às vistorias</button>
   <div class="msep"></div>
   <button class="danger" data-act="apagar">Apagar esta vistoria<small>Remove a vistoria e as fotos deste celular. Não dá para desfazer.</small></button></div>`)}
-function menuLista(){sheet(`<h3>Opções</h3><div class="mlist"><label>Abrir arquivo da LL Ambiental<small>Pacote de pré-vistorias (.zip) ou vistoria enviada (.pdf/.zip)</small><input type="file" hidden accept=".zip,.pdf,application/zip,application/pdf" data-imp="1"></label></div>
+function menuLista(){sheet(`<h3>Opções</h3><div class="mlist"><button data-act="selecionar">Apagar várias vistorias<small>Marque as vistorias na lista e apague de uma vez</small></button><label>Abrir arquivo da LL Ambiental<small>Pacote de pré-vistorias (.zip) ou vistoria enviada (.pdf/.zip)</small><input type="file" hidden accept=".zip,.pdf,application/zip,application/pdf" data-imp="1"></label></div>
   <p class="ref" style="margin-top:10px">Jeito mais rápido: no WhatsApp, segure o arquivo do escritório, toque em Compartilhar e escolha "Vistoria RVT".</p>
   <h3 style="margin-top:18px">Aparência</h3><div class="chips">${[['auto','Automático'],['light','Claro'],['dark','Escuro']].map(([k,l])=>`<button class="chip ${tema===k?'on':''}" data-tema="${k}">${l}</button>`).join('')}</div><p class="ref" style="margin-top:8px">Automático segue o tema do celular.</p>`)}
 function novaDlg(){sheet(`<h3>Nova vistoria</h3><div class="chips">${[['industria','Indústria'],['posto','Posto']].map(([k,l])=>`<button class="chip ${novoTipo===k?'on':''}" data-novo="${k}">${l}</button>`).join('')}</div><label class="f">Razão social<input id="nr"></label><label class="f">Município<input id="nm"></label><div class="row" style="margin-top:14px"><button class="btn" data-act="nova" style="width:100%">Iniciar vistoria</button></div>`);setTimeout(()=>$('nr')?.focus(),50)}
 function renderList(){
   $('ttl').textContent='Vistorias de campo';$('sub1').textContent='Postos (RVT) e indústrias';$('nav').innerHTML='';renderNav();$('prog').style.transform='scaleX(0)';
   setTimeout(showInst,0);$('main').innerHTML=`<div class="sec"><h2>Vistorias</h2><p class="lead">Tudo fica guardado neste celular, mesmo sem internet, até você exportar o arquivo.</p><div id="inst"></div><div id="chk">${storeOk?'':'<div class="alert">Este celular não está guardando os dados entre aberturas. Preencha e exporte antes de fechar a página.</div>'}</div>
-  <div class="toolbar"><button class="btn" data-act="novadlg">＋ Nova vistoria</button><label class="btn ghost" style="display:inline-flex;align-items:center">Abrir arquivo<input type="file" hidden accept=".zip,.pdf,application/zip,application/pdf" data-imp="1"></label></div>
+  ${selMode?`<div class="toolbar selbar"><strong>${sel.size} selecionada${sel.size===1?'':'s'}</strong><button class="btn ghost" data-act="seltodas">Selecionar todas da lista</button><button class="btn danger" data-act="apagarsel" ${sel.size?'':'disabled'}>Apagar</button><button class="btn ghost" data-act="selcancel">Cancelar</button></div>`:`<div class="toolbar"><button class="btn" data-act="novadlg">＋ Nova vistoria</button><label class="btn ghost" style="display:inline-flex;align-items:center">Abrir arquivo<input type="file" hidden accept=".zip,.pdf,application/zip,application/pdf" data-imp="1"></label></div>`}
   ${list.length?`<div class="filtros"><div class="chips">${grupos().map(([k,n])=>`<button class="chip ${fAno===k?'on':''}" data-fano="${esc(k)}">${esc(k)} <b style="opacity:.7;font-weight:500">${n}</b></button>`).join('')}</div>
   <div class="chips">${[['todos','Todos'],['industria','Indústrias'],['posto','Postos']].map(([k,l])=>`<button class="chip ${fTipo===k?'on':''}" data-ftipo="${k}">${l}</button>`).join('')}</div>
   <div class="chips ordem"><span class="ref">Ordenar:</span>${[['mun','Município'],['az','A–Z'],['rec','Recentes']].map(([k,l])=>`<button class="chip ${fOrd===k?'on':''}" data-ford="${k}">${l}</button>`).join('')}</div>
   <input id="busca" type="search" placeholder="Buscar empresa ou município" value="${esc(fBusca)}" style="margin-top:10px"></div>
-  <div id="lista">${filtrada().map(d=>{const m=d.meta||{};return `<div class="card visit" data-busca="${esc(norm2((m.razao||'')+' '+(m.municipio||'')))}" data-open="${esc(d.id)}"><div><strong>${esc(m.razao||'Sem nome')}</strong><small class="meta">${[esc(m.municipio),m.data?'vistoria '+esc(m.data.split('-').reverse().join('/')):''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</small></div><div class="tags">${d.origem==='pre'&&!d.iniciada?`<span class="tag pre">A visitar</span><span class="tag">${d.tipo==='industria'?'Indústria':'Posto'+(m.anoRef?' '+esc(m.anoRef):'')}</span>`:`<span class="tag">${d.tipo==='industria'?'Indústria':'RVT '+esc(m.anoRef)}</span>`}</div></div>`}).join('')}</div>`:`<p class="empty">Nenhuma vistoria ainda.</p>`}</div>`;;aplicaBusca()
+  <div id="lista">${filtrada().map(d=>{const m=d.meta||{};return `<div class="card visit${selMode?' selmode':''}${sel.has(d.id)?' on':''}" data-busca="${esc(norm2((m.razao||'')+' '+(m.municipio||'')))}" data-open="${esc(d.id)}"><div><strong>${esc(m.razao||'Sem nome')}</strong><small class="meta">${[esc(m.municipio),m.data?'vistoria '+esc(m.data.split('-').reverse().join('/')):''].filter(Boolean).map(x=>`<span>${x}</span>`).join('')}</small></div><div class="tags">${d.origem==='pre'&&!d.iniciada?`<span class="tag pre">A visitar</span><span class="tag">${d.tipo==='industria'?'Indústria':'Posto'+(m.anoRef?' '+esc(m.anoRef):'')}</span>`:`<span class="tag">${d.tipo==='industria'?'Indústria':'RVT '+esc(m.anoRef)}</span>`}</div></div>`}).join('')}</div>`:`<p class="empty">Nenhuma vistoria ainda.</p>`}</div>`;;aplicaBusca()
 }
 function aplicaBusca(){const q=norm2(fBusca);document.querySelectorAll('#lista .visit').forEach(c=>c.style.display=!q||c.dataset.busca.includes(q)?'':'none')}
 function setNested(id,f,val){it(id)[f]=val;touch()}
@@ -658,6 +671,7 @@ async function openVisit(id){
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-open],[data-go]');if(!t)return;
   if(t.dataset.tab){tab=t.dataset.tab;render();scrollTo(0,0);return}
+  if(t.dataset.open&&selMode){const id=t.dataset.open;sel.has(id)?sel.delete(id):sel.add(id);render();return}
   if(t.dataset.open){openVisit(t.dataset.open);return}
   if(t.dataset.go){const g=t.dataset.go;tab=g.startsWith('smp')?'sump':g.startsWith('poc')?'poco':g.startsWith('agu')?'agua':g.startsWith('efl')?'efl':/^ch[fe]/.test(g)?'ar':NUC.some(x=>x.id===g)?'geral':RES.some(x=>x.id===g)?'res':AR.some(x=>x.id===g)||CH_CK().some(x=>x.id===g)?'ar':AGUA_CK().some(x=>x.id===g)?'agua':ETE_CK().some(x=>x.id===g)?'efl':modItems().some(x=>x.id===g)?'equip':FICHA.some(x=>x.id===g)?'ficha':'insp';render();$('c-'+t.dataset.go.replace(/^ch[fe]/,'chm'))?.scrollIntoView({block:'start'});return}
   if(t.dataset.set){const id=t.dataset.set,f=t.dataset.f,val=t.dataset.val;
@@ -681,6 +695,10 @@ document.addEventListener('click',e=>{
   if(t.dataset.delmel){const i=+t.dataset.delmel;confirmBox('Remover este ponto de melhoria?',()=>{V.melhorias.splice(i,1);touch();render()});return}
   const a=t.dataset.act;
   if(a==='fechar'){fechaSheet();return}
+  if(a==='selecionar'){fechaSheet();selMode=true;sel.clear();render();scrollTo(0,0);return}
+  if(a==='selcancel'){selMode=false;sel.clear();render();return}
+  if(a==='seltodas'){document.querySelectorAll('#lista .visit').forEach(c=>{if(c.style.display!=='none')sel.add(c.dataset.open)});render();return}
+  if(a==='apagarsel'){const n=sel.size;if(!n)return;confirmBox('Apagar '+n+(n===1?' vistoria':' vistorias')+' e as fotos delas deste celular? Não dá para desfazer.',()=>{for(const id of sel){try{const d=JSON.parse(localStorage.getItem(lsKey(id)));if(d)fotosDe(d).forEach(delPhoto)}catch(e){}try{localStorage.removeItem(lsKey(id));if(localStorage.getItem('rvt-last')===id)localStorage.removeItem('rvt-last')}catch(e){}}selMode=false;sel.clear();loadList();render();st(n+(n===1?' vistoria apagada':' vistorias apagadas'))},'Apagar '+n);return}
   if(a==='menu'){menuVisita();return}
   if(a==='menulista'){menuLista();return}
   if(a==='novadlg'){novaDlg();return}
