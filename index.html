@@ -26,7 +26,7 @@
 html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body);overflow-x:clip}
 h1,h2,h3{font-family:var(--font-head);line-height:1.1;margin:0;text-wrap:balance}
-header{background:var(--hdr);color:var(--hink);padding:12px 0 0;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--line),0 4px 14px var(--hdr-shadow)}
+header{overflow-anchor:none;background:var(--hdr);color:var(--hink);padding:12px 0 0;position:sticky;top:0;z-index:5;box-shadow:0 1px 0 var(--line),0 4px 14px var(--hdr-shadow)}
 .lg-d{display:none!important}:root[data-theme=dark] .lg-l{display:none!important}:root[data-theme=dark] .lg-d{display:block!important}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-l{display:none!important}:root:not([data-theme=light]) .lg-d{display:block!important}}
 .top{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -834,7 +834,10 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.imp&&t.files.length){const f=t.files[0];fechaSheet();importVisit(f);return}if(t.dataset.ph&&t.files.length)addPhotos(t.dataset.ph,[...t.files]);if(t.dataset.tk&&t.tagName==='SELECT'){V.tanques[+t.dataset.tk][t.dataset.f]=t.value;touch()}if(t.dataset.smp&&t.tagName==='SELECT'){V.sumps[+t.dataset.smp][t.dataset.f]=t.value;touch()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 window.addEventListener('beforeunload',e=>{save();if(fotoPend>0){e.preventDefault();e.returnValue=''}});
-addEventListener('scroll',()=>{const h=document.querySelector('header');if(h)h.classList.toggle('compact',scrollY>80&&!!V)},{passive:true});
+let hdrTick=0;addEventListener('scroll',()=>{if(hdrTick)return;hdrTick=requestAnimationFrame(()=>{hdrTick=0;const h=document.querySelector('header');if(!h)return;const c=h.classList.contains('compact');
+ /* histerese: encolher só bem abaixo e voltar só perto do topo, para a mudança de altura do cabeçalho não reverter o estado */
+ if(!V){if(c)h.classList.remove('compact');return}
+ if(!c&&scrollY>160)h.classList.add('compact');else if(c&&scrollY<24)h.classList.remove('compact')})},{passive:true});
 let tema='auto';try{tema=localStorage.getItem('rvt-tema')||'auto'}catch(e){}
 function applyTema(){const r=document.documentElement;if(tema==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',tema);
   const dark=tema==='dark'||(tema==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0f2730':'#ffffff'}
